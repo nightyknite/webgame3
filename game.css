@@ -60,3 +60,8 @@ main{touch-action:none;-webkit-user-select:none}
 .rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:1em 0}
 .rules div{padding:.6em 0;background:#392439;font-size:.94em}
 .rules span{display:block;font-size:2em}
+article .primary,
+article .primary:hover,
+article .primary:focus-visible{color:#100d16;background:#e7ff30}
+article button:focus-visible{outline:3px solid white;outline-offset:4px}
+article small{line-height:1.55}

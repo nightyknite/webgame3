@@ -28,24 +28,35 @@ function script(){
  for(let i=0;i<6;i++){
   const t=40.35+i*3,side=i%2?-1:1
   add(t,'knife',500+side*225,1.5,0,500-side*430)
-  add(t+.35,'bomb',500-side*195,1.55,0,500+side*430)
+  add(t+.35,'bomb',500-side*235,1.55,0,500+side*430)
   add(t+.9,'flower',500+side*175,1.75,95,500-side*430)
-  add(t+1.48,i%2?'knife':'bomb',500-side*280,1.35,0,500+side*430)
+  add(t+1.20,i%2?'knife':'bomb',500-side*325,1.35,0,500+side*430)
  }
  return cues.sort((a,b)=>a.at-b.at)
 }
+const kickRange=142
+const bombFuse=.66
 function trajectory(p,f){
+ if(p.type==='knife'){
+  return {x:p.source+(p.target-p.source)*f,y:400*f}
+ }
+ if(p.type==='bomb'){
+  return {x:p.source+(p.target-p.source)*f,y:400*f*f-115*f*(1-f)}
+ }
  const lateral=p.at>=40?f*(2-f):f
- return {x:p.source+(p.target-p.source)*lateral,y:400*f-4*p.arc*f*(1-f)}
+ const sway=38*Math.sin(f*Math.PI*5)*Math.sin(f*Math.PI)
+ return {x:p.source+(p.target-p.source)*lateral+sway,y:400*f-4*p.arc*f*(1-f)}
 }
 function inReach(p,x){
- return p.y>=285&&Math.abs(p.x-x)<=108
+ return p.y>=260&&Math.abs(p.x-x)<=kickRange+28
 }
 class Stage{
  constructor(){
   this.time=0;this.x=500;this.face=-1;this.heat=35;this.score=0
   this.cues=script();this.items=[];this.effects=[]
-  this.swing=-1;this.hurt=-1;this.flash=-1
+  this.swing=-1;this.buffer=-1;this.held=0;this.direction=0
+  this.impact=null;this.reaction=null;this.events=[];this.stuck=[]
+  this.hurt=-1;this.flash=-1
   this.requests=0;this.chains=0;this.encores=0;this.done=-1
  }
  get act(){return Math.min(2,Math.floor(this.time/20))}
@@ -62,10 +73,22 @@ class Stage{
   }
  }
  kick(){
-  if(this.time-this.swing<.34)return
+  if(this.time-this.swing<.26)return
   this.swing=this.time
-  const nearest=this.incoming.filter(p=>p.y>=235).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0]
-  if(nearest)this.face=Math.sign(nearest.x-this.x)||this.face
+  this.buffer=this.time+.25
+  this.tryKick()
+ }
+ tryKick(){
+  if(this.time>this.buffer)return
+  const target=this.incoming.filter(p=>inReach(p,this.x))
+   .sort((a,b)=> Math.abs(a.x-this.x)-Math.abs(b.x-this.x)||b.y-a.y)[0]
+  if(!target)return
+  this.face=Math.sign(target.x-this.x)||this.face
+  this.x=clamp(this.x+clamp(target.x-this.x,-40,40),45,955)
+  this.buffer=-1
+  this.impact={at:this.time,x:target.x,y:target.y,type:target.type,face:this.face}
+  this.events.push({...this.impact,kind:'kick'})
+  this.reflect(target)
  }
  encore(){
   const targets=this.incoming
@@ -76,7 +99,9 @@ class Stage{
  reflect(p,chain=false){
   p.out=true
   // Return through the centre of the throwing zone, without aiming controls.
-  p.vx=(500-p.x)*.87
+  p.vx=(p.source-p.x)*1.65
+  p.vy=p.type==='knife'?730:p.type==='flower'?560:665
+  p.reflectedAt=this.time
   if(chain){
    this.chains++;this.score+=350;this.pop('CHAIN +350',p.x,p.y)
    return
@@ -86,37 +111,60 @@ class Stage{
   if(p.type==='knife'){this.score+=150;this.boost(2);this.pop('+150',p.x,p.y)}
   if(p.type==='bomb'){this.boost(7);this.pop('熱狂 +7',p.x,p.y)}
  }
- step(dt,dir){
+ step(dt,dir,mouse=null){
   this.time=Math.min(60,this.time+dt)
-  this.x=clamp(this.x+dir*605*dt,45,955)
-  if(dir&&this.time-this.swing>.2)this.face=dir
+  this.held=dir&&dir===this.direction?this.held+dt:0
+  this.direction=dir
+  const move=dir*(245+440*clamp((this.held-.075)/.24,0,1))*dt
+  const follow=mouse===null?0:clamp((mouse-this.x)*21*dt,-950*dt,950*dt)
+  this.x=clamp(this.x+(dir?move:follow),45,955)
+  if(this.time-this.swing>.25&&(move||Math.abs(follow)>.1))this.face=Math.sign(move||follow)
   while(this.cues.length&&this.cues[0].at<=this.time){
    const p=this.cues.shift()
-   this.items.push({...p,target:p.target??this.x,x:p.source,y:0})
+   const speed={knife:.86,flower:1.08,bomb:.93}[p.type]
+   this.items.push({...p,flight:p.flight*speed,target:p.target??this.x,x:p.source,y:0})
   }
   for(const p of this.items){
    if(p.dead)continue
    if(p.out){
-    p.x+=p.vx*dt;p.y-=605*dt
+    p.x+=p.vx*dt;p.y-=p.vy*dt
+    if(p.y<=8&&!p.arrived){
+     p.arrived=true
+     this.reaction={at:this.time,source:p.source,act:Math.min(2,Math.floor(p.at/20))}
+     this.events.push({kind:'return',x:p.x,y:8,type:p.type})
+    }
     if(p.y< -15)p.dead=true
     continue
    }
+   const age=this.time-p.at-p.flight
    const f=clamp((this.time-p.at)/p.flight,0,1)
    Object.assign(p,trajectory(p,f))
-   const dx=Math.abs(this.x-p.x)
-   if(this.time-this.swing<.2&&inReach(p,this.x)){
-    this.reflect(p)
-   }else if(f>=1){
-    if(p.type==='flower'&&dx<=72){
-     this.boost(22);this.award('catch');this.pop('熱狂 +22',p.x,365);p.dead=true
-    }else if(p.type==='knife'&&dx<=68){
-     this.hurt=this.time;this.boost(-12);this.pop('−12',p.x,355,'#ff8888');p.dead=true
-    }else if(this.time>=p.at+p.flight+.16){
-     if(p.type==='bomb'){this.boost(-11);this.pop('爆発 −11',p.x,360,'#ff8888')}
-     p.dead=true
-    }
+   if(p.type==='bomb'&&age>=0){
+    const roll=Math.min(1,age/bombFuse)
+    p.x=clamp(p.target+Math.sign(p.target-p.source||1)*95*(2*roll-roll*roll),20,980)
+    p.y=400-60*Math.abs(Math.sin(roll*Math.PI*2))*(1-roll)
    }
   }
+  this.tryKick()
+  for(const p of this.incoming){
+   const age=this.time-p.at-p.flight
+   if(age<0)continue
+   const dx=Math.abs(this.x-p.x)
+   if(p.type==='flower'&&dx<=72&&age>=.10){
+    this.boost(22);this.award('catch');this.pop('熱狂 +22',p.x,365);p.dead=true
+    this.events.push({kind:'catch',x:p.x,y:400,type:p.type})
+   }else if(p.type==='knife'&&age>=.105){
+    if(dx<=68){
+     this.hurt=this.time;this.boost(-12);this.pop('−12',p.x,355,'#ff8888')
+    }else this.stuck.push({x:p.x,at:this.time})
+    this.events.push({kind:'stab',x:p.x,y:400,type:p.type})
+    p.dead=true
+   }else if(p.type==='bomb'&&age>=bombFuse){
+    this.boost(-11);this.pop('爆発 −11',p.x,360,'#ff8888');p.dead=true
+    this.events.push({kind:'explode',x:p.x,y:390,type:p.type})
+   }else if(p.type==='flower'&&age>=.24)p.dead=true
+  }
+  this.stuck=this.stuck.filter(p=>this.time-p.at<.65)
   for(const shot of this.items.filter(p=>p.out&&!p.dead)){
    for(const other of this.incoming){
     if(Math.hypot(shot.x-other.x,shot.y-other.y)<54){

@@ -25,23 +25,25 @@ PC・スマホ対応の反撃アクション。
 3. 熱狂度は35%からスタート。**60秒後に70%以上** で処刑延期です。スコアは別に記録されます。
 
 <p align="center">
-  <img src="docs/stage.jpg" width="73%" alt="第3幕。ヴォックスの交差連投で、ナイフがキック範囲に入ったところ">
-  <img src="docs/mobile.jpg" width="21.4%" alt="第2幕。スマホでムムの花束と爆弾の落下地点を見比べる">
+  <img src="docs/stage.jpg" width="73%" alt="第1幕。チカのナイフを大きな横蹴りで弾いた瞬間">
+  <img src="docs/mobile.jpg" width="22.7%" alt="第2幕。スマホでムムの花束とナイフの落下地点を見比べる">
 </p>
 
 ## 操作方法
 
-| 操作 | キーボード | タッチ・マウス |
-| --- | --- | --- |
-| 移動 | <kbd>←</kbd> <kbd>→</kbd> または <kbd>A</kbd> <kbd>D</kbd> | ◀ ▶ を押し続ける |
-| キック | <kbd>Space</kbd> | キックをタップ |
-| アンコール | <kbd>Shift</kbd> | ENCOREをタップ |
-| 一時停止・再開 | <kbd>Esc</kbd> | 右上の「Ⅱ」→「再開」 |
-| BGM切り替え | — | 右上の「音 ON / OFF」 |
+| 操作 | キーボード | マウス | タッチ |
+| --- | --- | --- | --- |
+| 移動 | <kbd>←</kbd> <kbd>→</kbd> または <kbd>A</kbd> <kbd>D</kbd> | 舞台の上でカーソルを動かす | ◀ ▶ を押す |
+| キック | <kbd>Space</kbd> <kbd>Z</kbd> <kbd>J</kbd> <kbd>↓</kbd> | 舞台を左クリック | キックをタップ |
+| アンコール | <kbd>Shift</kbd> | ENCORE | ENCORE |
+| 一時停止・再開 | <kbd>Esc</kbd> | 「Ⅱ」→「再開」 | 「Ⅱ」→「再開」 |
+| BGM切り替え | — | 音 ON / OFF | 音 ON / OFF |
 
-移動しながら蹴れます。リヴァの足元の黄緑の線が左右のキック範囲。向きは自動で決まります。
+方向キーは短く押すと小さく動き、押し続けると加速します。離すとすぐに止まります。左右のキック範囲は足元の黄緑の線が目安です。少し早い入力は短時間保持され、近くの小道具には自動で踏み込みます。
 
 ## 小道具と駆け引き
+
+ナイフは速い直線で飛び、外れると床に刺さります。花束は揺れながら降り、蹴れば花びらが散ります。爆弾は放物線で落下して跳ね、転がっている間も蹴れます。点滅と導火線の音が速くなったら爆発直前です。
 
 | 小道具 | 蹴ったとき | 蹴らなかったとき |
 | --- | --- | --- |
@@ -85,8 +87,9 @@ node --test stage.test.cjs
 | --- | --- |
 | [index.html](index.html) ・ [game.css](game.css) | 画面構成、タッチ操作用ボタン、レイアウト |
 | [stage.js](stage.js) ・ [stage.test.cjs](stage.test.cjs) | 投球パターン、移動、衝突判定、得点とテスト |
-| [game.js](game.js) | Canvas描画、キーボード・タッチ入力、BGM、記録 |
+| [game.js](game.js) | Canvas描画、キーボード・マウス・タッチ入力、BGM、記録 |
 | [riva.png](riva.png) ・ [encore-cast-v5.png](encore-cast-v5.png) | 画像生成ツールで制作したリヴァと4人の集合絵 |
+| [feedback.js](feedback.js) ・ [riva-kick.png](riva-kick.png) | 小道具別の効果音とキックの姿勢差分 |
 | [show.mp3](show.mp3) | Soundで制作した60秒のオリジナルBGM |
 
 ベストスコアはブラウザの `localStorage` に保存します。旧版とは別のキーを使用します。

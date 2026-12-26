@@ -4,6 +4,12 @@ const cast=new Image()
 cast.src='encore-cast-v5.png'
 const ink='#100d16',white='#fff0d7',lime='#eaff39',red='#ff263c'
 let W,H,u,state="home",act=0,stage,last=0
+const kickPose=new Image()
+kickPose.src='riva-kick.png'
+const kickKeys=['Space','KeyZ','KeyJ','ArrowDown']
+const moveKeys=['KeyA','KeyD','ArrowLeft','ArrowRight']
+let mouseTarget=null, freeze=0, shake=0
+let bursts=[]
 let record=0
 try{record=Number(localStorage.counterStageBest)||0}catch{}
 function size(){
@@ -53,6 +59,7 @@ function modal(html,buttons){
   a.append(b)
  }
  a.scrollTop=0
+ a.querySelector('button')?.focus({preventScroll:true})
 }
 function title(){
  clearInput();state="home";music.pause();home.hidden=false;panel.hidden=pause.hidden=pad.hidden=true
@@ -62,7 +69,7 @@ $('#cast').onclick=()=>modal('<img src="encore-cast-v5.png" alt="リヴァ、チ
 const special=$('#encore'),boot=$('#kick')
 const keys=new Set(),touches=new Map()
 function clearInput(){
- keys.clear();touches.clear()
+ keys.clear();touches.clear();mouseTarget=null
  for(const b of pad.children)b.classList.remove('hit')
 }
 function move(){
@@ -71,20 +78,21 @@ function move(){
 }
 $('#start').onclick=()=>modal(`<h2>終演までに熱狂度を70%以上に！</h2>
 <div class="rules"><div><span>🔪</span>蹴る・避ける</div><div><span>💐</span>受けて <b>＋22%</b><br>蹴って <b>500点</b></div><div><span>💣</span>蹴って <b>＋7%</b></div></div>
-<p>◀ ▶ で落下地点へ。足元でキック！<br>花束はそのまま触れると受け取れます。</p>
-<small>← → / A D　移動　・　Space　キック</small>`,[['開演！',begin],['戻る',title]])
-$('#sound').onclick=()=>{music.muted=!music.muted;$('#sound').textContent=music.muted?'音 OFF':'音 ON'}
+<p>▲ が落下地点。小道具が黄緑に光ったらキック。<br>花束は蹴らずに近づくと受け取れます。</p>
+<p>ナイフ直撃で熱狂−12、爆弾が舞台で爆発すると−11。<br>観客のお題は成功で＋400点。見送っても減点なし。<br>熱狂100%で ENCORE。40消費して全弾を一掃！</p>
+<small>← → / A D またはマウスで移動<br>Space / Z / J / ↓ またはクリックでキック</small>`,[['開演！',begin],['戻る',title]])
+$('#sound').onclick=()=>{unlockEffects();music.muted=!music.muted;$('#sound').textContent=music.muted?'音 OFF':'音 ON'}
 function begin(){
- stage=new Stage();act=0;music.currentTime=0;resume()
+ stage=new Stage();act=0;freeze=shake=0;bursts=[];music.currentTime=0;resume()
 }
 function resume(){
  clearInput();state='play';home.hidden=panel.hidden=true;pause.hidden=pad.hidden=false
- last=performance.now();music.play().catch(()=>{})
+ last=performance.now();unlockEffects();music.play().catch(()=>{})
 }
 function stop(){
  if(state!=='play')return
  clearInput();state='pause';music.pause()
- modal('<h2>幕間</h2><p>移動　← → ／ A D　　キック　Space<br>熱狂100%で Shift または ENCORE<br>熱狂を40消費して全弾を一掃！</p>',[['再開',resume],['タイトルへ',title]])
+ modal('<h2>幕間</h2><p>移動　← → ／ A D ／ マウス<br>キック　Space ／ Z ／ J ／ ↓ ／ クリック<br>熱狂100%で Shift または ENCORE<br>熱狂を40消費して全弾を一掃！</p>',[['再開',resume],['タイトルへ',title]])
 }
 pause.onclick=stop
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -115,22 +123,36 @@ for(const b of pad.children){
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>touches.delete(e.pointerId)
  b.onclick=e=>{if(!e.detail&&state==='play')press(b)}
 }
+function aimMouse(e){
+ if(state!=='play'||e.pointerType!=='mouse')return
+ const rect=canvas.getBoundingClientRect()
+ mouseTarget=clamp((e.clientX-rect.left)/rect.width*1000,45,955)
+}
+canvas.addEventListener('pointermove',aimMouse)
+canvas.addEventListener('pointerleave',()=>{mouseTarget=null})
+canvas.addEventListener('pointerdown',e=>{
+ if(state!=='play'||e.pointerType!=='mouse'||e.button!==0)return
+ aimMouse(e)
+ stage.kick()
+})
 onkeydown=e=>{
  if(e.code==='Escape'&&!e.repeat){if(state==='pause')resume();else stop();return}
- if(state!=='play'||!['Space','KeyA','KeyD','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))return
- e.preventDefault();if(e.repeat)return
+ if(state!=='play'||![...kickKeys,...moveKeys,'ShiftLeft','ShiftRight'].includes(e.code))return
+ e.preventDefault()
+ if(e.repeat)return
  keys.add(e.code)
- if(e.code==='Space')stage.kick()
+ if(moveKeys.includes(e.code))mouseTarget=null
+ if(kickKeys.includes(e.code))stage.kick()
  if(e.code.startsWith('Shift'))stage.encore()
 }
 onkeyup=e=>keys.delete(e.code)
 title()
 const colors={knife:white,bomb:'#ff943c',flower:'#ff86e5'}
-function prop(type,x,y,r,angle,out){
- g.save();g.translate(x,y);g.scale(r/25,r/25)
- circle(0,0,26,ink);circle(0,0,23,out?lime:colors[type])
+function prop(type,x,y,r,angle,out,stretch=0,flash=false){
+ g.save();g.translate(x,y);g.scale(r/25*(1+stretch),r/25*(1-stretch))
+ g.rotate(angle)
+ circle(0,0,26,ink);circle(0,0,23,flash?white:out?lime:colors[type])
  if(type==='knife'){
-  g.rotate(angle)
   poly(ink,-19,17,-14,4,9,-14,14,-9,-6,13)
   poly(red,0,-13,13,0,16,-3,3,-16)
   poly(ink,7,-12,14,-19,19,-14,12,-7)
@@ -149,9 +171,11 @@ function prop(type,x,y,r,angle,out){
 function game(){
  const {time,x,heat,score,face,task,round,done}=stage
  const f=Math.min(25,W/22,H/27),r=Math.min(W*.044,H*.043)
- const X=n=>n*W/1000,Y=n=>H*(.34+.405*n/400)
+ const X=n=>n*W/1000,Y=n=>H*(.39+.355*n/400)
  const ground=Y(400),heroH=Math.min(W*.29,H*.204)
- const kicking=time-stage.swing<.2,dir=move()
+ const impactAge=time-(stage.impact?.at??-1)
+ const kicking=time-stage.swing<.21||impactAge<.16
+ const dir=move()
  const cx=X(x),font=f*.9
  for(const b of pad.querySelectorAll('[data-dir]'))b.classList.toggle('hit',dir===+b.dataset.dir)
  boot.classList.toggle('hit',kicking)
@@ -169,9 +193,12 @@ function game(){
  const avatar=W*.055+size*.5
  if(cast.naturalWidth){
   g.save();g.beginPath();g.arc(avatar,H*.265,size*.5,0,7);g.clip()
+  const recoil=stage.reaction?.act===act?Math.max(0,1-(time-stage.reaction.at)/.32):0
+  g.translate(-size*.27*recoil,-size*.20*recoil)
   g.drawImage(cast,[415,745,1140][act],[110,184,200][act],350,350,avatar-size/2,H*.265-size/2,size,size)
   g.restore()
  }
+ if(stage.reaction?.act===act&&time-stage.reaction.at<.32)label('✦',avatar+size*.42,H*.229,f,lime)
  const nameX=avatar+size*.5+f*2.12
  label(['CHIKA','MUMU','VOX'][act],nameX,H*.25,font,lime)
  label(['狙い撃ち','二段投げ','交差連投'][act],nameX,H*.29,f*.68)
@@ -192,22 +219,82 @@ function game(){
   g.stroke();g.restore()
   poly(color,end-r*.5,ground+18,end,ground+6,end+r*.5,ground+18)
  }
- const reach=X(108)
+ const reach=X(kickRange+28)
  box(cx-reach,ground+4,reach*2,6,kicking?white:lime)
  g.save();g.translate(cx,ground+4)
  g.scale(-face,1)
  if(time-stage.hurt<.23)g.globalAlpha=.45
  if(kicking){
   g.strokeStyle=lime;g.lineWidth=7;g.beginPath()
-  g.arc(0,0,reach*.94,Math.PI,Math.PI*1.45);g.stroke()
-  g.translate(-reach*.42,0);g.rotate(-.24)
+  g.arc(0,-heroH*.18,heroH*.62,Math.PI,Math.PI*1.43);g.stroke()
+  if(impactAge<.16){
+   const contact=(X(stage.impact.x)-cx)*-face
+   g.translate(clamp(contact+heroH*.40,-heroH*.4,heroH*.42),0)
+  }
+  g.rotate(-.10)
  }else if(dir)g.rotate(Math.sin(time*23)*.09)
- if($('#hero').naturalWidth)g.drawImage($('#hero'),-heroH/2,-heroH,heroH,heroH)
+ const pose=kicking&&kickPose.naturalWidth?kickPose:$('#hero')
+ const scale=kicking?1.25:1
+ if(pose.naturalWidth)g.drawImage(pose,-heroH*scale/2,-heroH*scale,heroH*scale,heroH*scale)
  g.restore()
+ for(const p of stage.stuck){
+  g.save()
+  g.translate(X(p.x),ground+2)
+  g.rotate(.2*Math.sin((time-p.at)*55)*Math.exp(-(time-p.at)*8))
+  g.globalAlpha=clamp((.65-time+p.at)*7,0,1)
+  poly(ink,-r*.26,-r*1.15,r*.2,-r*1.15,r*.13,-r*.4,0,r*.1,-r*.12,-r*.55)
+  box(-r*.35,-r*.68,r*.65,r*.13,red)
+  g.restore()
+ }
  for(const p of stage.items){
-  const px=X(p.x),py=Y(p.y)
-  if(!p.out&&inReach(p,x))circle(px,py,r*1.28,lime)
-  prop(p.type,px,py,r,time*5,p.out)
+  if(p.dead)continue
+  const px=X(p.x),py=Y(p.y),age=time-p.at-p.flight
+  const fuse=p.type==='bomb'&&!p.out
+  const interval=.30-.23*clamp((age+.45)/(bombFuse+.45),0,1)
+  if(fuse&&(p.nextBeep??0)<=time){
+   if(age>=-.42)playEffect('fuse','bomb')
+   p.nextBeep=time+interval
+  }
+  const angle=p.type==='knife'?(age>=0&&!p.out?2.35:time*16)
+   :p.type==='flower'?.28*Math.sin(time*9):age>0?age*11:.09*Math.sin(time*5)
+  let stretch=p.out?.36*Math.max(0,1-(time-p.reflectedAt)*9):0
+  if(fuse&&age>0)stretch=.23*Math.exp(-((age%.33)*16))
+  if(!p.out&&inReach(p,x))circle(px,py,r*1.32,lime)
+  prop(p.type,px,py,r,angle,p.out,stretch,fuse&&age>-.35&&Math.floor(time/interval)%2===0)
+  if(fuse){
+   for(let i=0;i<4;i++){
+    const t=(time*(age>0?9:5)+i*.25)%1
+    circle(px+r*(.35+t*(i-1)),py-r*(.52+t),r*.13*(1-t)+1,i%2?lime:'#ff9840')
+   }
+  }
+  if(p.type==='flower'&&!p.out){
+   for(let i=0;i<4;i++){
+    const t=(time*2+i*.25)%1
+    g.globalAlpha=1-t
+    circle(px+r*Math.sin(i+t*6)*t*1.35,py-r*t*2,r*.14,'#ffacec')
+   }
+   g.globalAlpha=1
+  }
+ }
+ for(const e of bursts){
+  const age=time-e.at
+  const radius=r*(.5+age*4)
+  const sinking=e.kind==='catch'
+  g.globalAlpha=Math.max(0,1-age/.42)
+  if(sinking)prop('flower',X(e.x),Y(e.y)+r*age*2,r*(1-age*1.5),.15,false,age)
+  if(e.kind==='return')label('✦',X(e.x),Y(e.y),r*(1+age*3),lime)
+  else if(e.kind==='kick'||e.kind==='explode'){
+   g.strokeStyle=e.kind==='explode'?'#ff9c3b':white
+   g.lineWidth=3;g.beginPath();g.arc(X(e.x),Y(e.y),radius,0,Math.PI*2);g.stroke()
+  }
+  for(let i=0;i<9;i++){
+   const a=i*2.4
+   const px=X(e.x)+Math.cos(a)*radius*(1+i%3)*age*3
+   const py=Y(e.y)+Math.sin(a)*radius*(1+i%3)*age*3+age*age*r*2
+   if(e.type==='flower')circle(px,py,r*.15,'#ff9de7')
+   else poly(i%2?white:'#ffb347',px-3,py+2,px+8,py-2,px+1,py-5)
+  }
+  g.globalAlpha=1
  }
  for(const e of stage.effects)label(e.text,clamp(X(e.x),W*.16,W*.84),Math.max(H*.36,Y(e.y)-r*2-(time-e.at)*85),font,e.color)
  if(time-stage.flash<.65)label('ENCORE!',W*.5,H*.49,f*2,lime)
@@ -219,9 +306,29 @@ function frame(now){
  let dt=clamp((now-last)/1000,0,.25);last=now
  if(state==='play'){
   const dir=move()
-  while(dt>0){const step=Math.min(dt,1/120);stage.step(step,dir);dt-=step}
+  shake=Math.max(0,shake-dt)
+  const paused=Math.min(dt,freeze)
+  freeze-=paused
+  dt-=paused
+  while(dt>0){
+   const step=Math.min(dt,1/120)
+   stage.step(step,dir,mouseTarget)
+   dt-=step
+   if(stage.events.some(e=>e.kind==='kick'))break
+  }
+  for(const event of stage.events.splice(0)){
+   bursts.push({...event,at:stage.time})
+   playEffect(event.kind,event.type)
+   if(event.kind==='kick'){freeze=.055;shake=.14}
+  }
+  bursts=bursts.filter(e=>stage.time-e.at<.42)
   act=stage.act
-  backdrop(stage.time,false);game()
+  backdrop(stage.time,false)
+  g.save()
+  const amplitude=shake/.14*3
+  g.translate(Math.sin(now*.11)*amplitude,Math.cos(now*.14)*amplitude*.65)
+  game()
+  g.restore()
   if(stage.time>=60)finish()
  }else if(state==='home')backdrop(now/1000,true)
  requestAnimationFrame(frame)

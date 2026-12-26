@@ -74,3 +74,38 @@ test('stationary spam loses, active play can win',()=>{
  }
  assert.ok(g.heat>=70)
 })
+
+test('short movement nudges, held movement accelerates, releasing stops',()=>{
+ const g=new Stage()
+ until(g,.05,1)
+ assert.ok(g.x>500&&g.x<518)
+ const afterNudge=g.x
+ until(g,.15)
+ assert.equal(g.x,afterNudge)
+ until(g,.65,1)
+ assert.ok(g.x-afterNudge>230)
+})
+
+test('kick accepts an early buffer, a late knife and a small gap',()=>{
+ const early=setup('knife'),late=setup('knife'),gap=setup('knife',666)
+ until(early,.345);early.kick();until(early,.62)
+ assert.equal(early.impact.type,'knife')
+ until(late,.925);late.kick();until(late,1.15)
+ assert.equal(late.impact.type,'knife')
+ until(gap,.86);gap.kick()
+ assert.equal(gap.x,540)
+ assert.equal(gap.impact.type,'knife')
+})
+
+test('missed knife sticks and a landed bomb bounces, rolls and remains kickable',()=>{
+ const knife=setup('knife',850),bomb=setup('bomb')
+ until(knife,1)
+ assert.equal(knife.stuck[0].x,850)
+ until(bomb,1.12)
+ const p=bomb.incoming[0]
+ assert.ok(p.y<400&&p.x>500)
+ bomb.kick()
+ assert.equal(bomb.impact.type,'bomb')
+ until(bomb,2)
+ assert.equal(bomb.heat,42)
+})
