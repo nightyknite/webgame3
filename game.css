@@ -50,3 +50,13 @@ header button,footer button,strong{white-space:nowrap}
  footer button{height:80%}
  #hero{right:0}
 }
+footer{gap:2%;padding:0 3%;height:13%;bottom:2.5%}
+footer button{touch-action:none;-webkit-touch-callout:none;width:17%;padding:0;font-size:min(4.4cqw,3.2cqh);height:90%}
+#kick{background:#eaff39;color:#100d16;width:29%;margin-left:4%;border-color:#100d16}
+#encore{width:27%;font-size:min(3.7cqw,2.9cqh);background:#ff2444}
+#encore:disabled{background:#382337;color:#d8bccf;cursor:default}
+#kick.hit{background:white}
+main{touch-action:none;-webkit-user-select:none}
+.rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:1em 0}
+.rules div{padding:.6em 0;background:#392439;font-size:.94em}
+.rules span{display:block;font-size:2em}

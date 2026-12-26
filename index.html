@@ -7,13 +7,13 @@
 <section id="home">
 <img src="riva.png" id="hero" alt="リヴァ">
 <div class="title"><b>★　DEATH ROW REVUE　★</b><h1>断頭台<span>の</span><br><i>アンコール</i></h1>
-<p>開演まで、命はあと60秒。</p>
+<p>処刑まで、あと60秒。</p>
 <button id="start">▶　開 演</button>
 <button id="cast">出演者紹介</button>
 <small id="best"></small></div>
 </section>
 <section id="panel" hidden><article></article></section>
-<footer hidden><button data-side="-1">◀　左キック</button><button data-side="1">右キック　▶</button></footer>
+<footer hidden><button data-dir="-1" aria-label="左移動">◀</button><button data-dir="1" aria-label="右移動">▶</button><button id="kick">キック</button><button id="encore" disabled>ENCORE</button></footer>
 </main>
 <audio src="show.mp3" preload="auto"></audio>
-<script src="game.js"></script></html>
+<script src="stage.js"></script><script src="game.js"></script></html>
