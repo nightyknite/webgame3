@@ -5,20 +5,18 @@
 ### 処刑まで、あと60秒。最後の花束、取る？ 蹴る？
 
 舞台を走り、刃を蹴り返し、観客からアンコールを勝ち取れ。<br>
-PC・スマホ対応の反撃アクション試作版。
+PC・スマホ対応の反撃アクション。
 
-**[試作版をダウンロード](https://github.com/nightyknite/webgame3/archive/refs/heads/prototype/counter-stage.zip)** · [操作方法](#操作方法) · [出演者と全3幕](#出演者と全3幕) · [開発とテスト](#開発とテスト)
+**[▶ 今すぐプレイ](https://nightyknite.github.io/webgame3/)** · [操作方法](#操作方法) · [出演者と全3幕](#出演者と全3幕) · [開発とテスト](#開発とテスト)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-f7df1e?style=flat-square&logo=javascript&logoColor=171b2e)
 ![Canvas 2D](https://img.shields.io/badge/Rendering-Canvas_2D-ff4659?style=flat-square)
-![Prototype](https://img.shields.io/badge/Prototype-Counter_Kick-e7ff30?style=flat-square)
+![Hosting](https://img.shields.io/badge/Hosting-GitHub_Pages-e7ff30?style=flat-square&logo=github)
 ![Build](https://img.shields.io/badge/Build-Not_required-c29af7?style=flat-square)
 
 </div>
 
 ---
-
-**試作版の起動**　ZIPを展開し、フォルダ内の `index.html` をブラウザで開きます。[GitHub Pagesの公開版](https://nightyknite.github.io/webgame3/)は従来の左右キック版です。
 
 ## 最初の10秒
 
@@ -91,7 +89,7 @@ node --test stage.test.cjs
 | [riva.png](riva.png) ・ [encore-cast-v5.png](encore-cast-v5.png) | 画像生成ツールで制作したリヴァと4人の集合絵 |
 | [show.mp3](show.mp3) | Soundで制作した60秒のオリジナルBGM |
 
-ベストスコアはブラウザの `localStorage` に保存します。公開版とは別のキーを使用します。
+ベストスコアはブラウザの `localStorage` に保存します。旧版とは別のキーを使用します。
 
 ---
 
@@ -99,6 +97,6 @@ node --test stage.test.cjs
 
 **VOX「処刑は延期！ 次の公演もよろしくね！」**
 
-[試作版のブランチ](https://github.com/nightyknite/webgame3/tree/prototype/counter-stage) · [従来版のブランチ](https://github.com/nightyknite/webgame3/tree/main)
+[▶ 舞台へ戻る](https://nightyknite.github.io/webgame3/) · [旧版のソース](https://github.com/nightyknite/webgame3/tree/6a4ac838589d97a0335cbd1104a7133022401211)
 
 </div>
