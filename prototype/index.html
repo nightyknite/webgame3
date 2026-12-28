@@ -17,11 +17,12 @@
       <button id="pause" aria-label="一時停止" disabled>Ⅱ</button>
     </div>
   </header>
-  <section class="hud" aria-label="試合状況">
+  <section id="hud" class="hud" aria-label="試合状況" hidden>
     <div class="gauge hype">
-      <div class="meter-title"><span>熱狂 <small id="heat-protection" hidden>練習保護</small></span><strong id="hype" aria-label="熱狂">52%</strong></div>
+      <div class="meter-title"><span>熱狂</span><strong id="hype" aria-label="熱狂">52%</strong></div>
       <div class="track"><div id="hype-fill"></div></div>
-      <div class="small"><span id="multiplier">×1.52</span>　<span id="score">000000</span></div>
+      <div class="small"><span id="multiplier">×1.52</span>　<span id="score">000000</span><span id="ready" hidden>　SPACE アンコール</span></div>
+      <div id="heat-protection" hidden>被弾半減・熱狂20%下限</div>
     </div>
     <div class="clock"><span>残り時間</span><strong id="clock">90.0</strong></div>
     <div class="gauge boss">
@@ -36,10 +37,11 @@
       <div id="request" hidden><span>観客リクエスト</span><strong></strong><small></small></div>
       <div id="attack" hidden></div>
     </div>
-    <div id="guard-help" class="guard-help" role="status" hidden></div>
-    <div id="prompt" class="prompt" hidden></div>
+    <div id="prompt" class="prompt" role="status" hidden>
+      <span id="prompt-text"></span>
+      <span id="pose-hold" hidden><kbd id="pose-key"></kbd> を押しっぱなし</span>
+    </div>
     <button id="touch-encore" class="ready touch-ready" data-action="encore" hidden>アンコール</button>
-    <div id="ready" class="ready" hidden>SPACE　アンコール発動</div>
     <div id="overlay" class="overlay">
       <article id="intro" class="intro">
         <div class="intro-copy">
@@ -79,7 +81,7 @@
     <button data-action="catch">キャッチ</button>
     <button data-hold="pose">ポーズ</button>
   </section>
-  <footer class="guide">
+  <footer id="guide" class="guide" hidden>
     <div class="keys">
       <span><kbd>← →</kbd> 移動</span><span><kbd>Shift</kbd> ダッシュ</span>
       <span><kbd>Z</kbd> キック</span><span><kbd>X</kbd> キャッチ／投げ</span>

@@ -1,0 +1,97 @@
+{
+  "browser": "159.0.8154.113",
+  "noPose": {
+    "pose": {
+      "id": "pose",
+      "outcome": "skipped",
+      "rounds": 2,
+      "seconds": 6.01,
+      "successAfterSeconds": null
+    },
+    "totalSeconds": 17.93,
+    "attempts": 0,
+    "after": "gift"
+  },
+  "retryHeat": 33.561999999999756,
+  "guard": {
+    "count": 1,
+    "guardScale": 0.35
+  },
+  "chargePercent": 35.569105691056926,
+  "requestOutcomes": [
+    "done",
+    "missed"
+  ],
+  "pauseHasGuide": true,
+  "clipboard": {
+    "seed": 42,
+    "result": "timeout",
+    "seconds": 90,
+    "remainingSeconds": 0,
+    "heat": 100,
+    "chikaRemainingPercent": 84.2,
+    "score": 2182,
+    "rank": "C",
+    "bonuses": {
+      "win": 0,
+      "time": 0,
+      "heat": 0
+    },
+    "tutorial": {
+      "completed": true,
+      "seconds": 17.93,
+      "steps": [
+        {
+          "id": "move",
+          "outcome": "skipped",
+          "rounds": 1,
+          "seconds": 1.66,
+          "successAfterSeconds": null
+        },
+        {
+          "id": "kick",
+          "outcome": "skipped",
+          "rounds": 2,
+          "seconds": 5.1,
+          "successAfterSeconds": null
+        },
+        {
+          "id": "catch",
+          "outcome": "skipped",
+          "rounds": 2,
+          "seconds": 5.17,
+          "successAfterSeconds": null
+        },
+        {
+          "id": "pose",
+          "outcome": "skipped",
+          "rounds": 2,
+          "seconds": 6.01,
+          "successAfterSeconds": null
+        }
+      ]
+    },
+    "poses": {
+      "attempts": 0,
+      "successes": 0
+    },
+    "guardActivations": 1,
+    "actions": {
+      "kick": 6,
+      "hit": 6,
+      "catch": 0,
+      "toss": 0,
+      "throw": 0,
+      "delivery": 1,
+      "chain": 0,
+      "pose": 0,
+      "dash": 0,
+      "dodge": 0,
+      "perfect": 0,
+      "encore": 0,
+      "rig": 0,
+      "hurt": 0
+    }
+  },
+  "mobilePose": true
+}

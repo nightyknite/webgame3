@@ -1,4 +1,4 @@
-import { FIELD as F, BALANCE as B, PROPS, PATTERNS, TRACKING, LESSON, REQUESTS, REWARDS } from './data.mjs';
+import { FIELD as F, BALANCE as B, PROPS, PATTERNS, TRACKING, LESSON, POSE_SECONDS, REQUESTS, REWARDS } from './data.mjs';
 
 export const STEP = 1 / 120;
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -23,7 +23,14 @@ export function playtestLog(s) {
   return {
     seed: s.seed, result: s.result, seconds: round(s.clock), remainingSeconds: round(F.duration - s.clock),
     heat: round(s.hype), chikaRemainingPercent: round(s.boss.hp), score: s.score,
-    rank: rankOf(s), bonuses: s.bonuses, actions: Object.fromEntries(
+    rank: rankOf(s), bonuses: s.bonuses,
+    tutorial: {
+      completed: s.lesson.done, seconds: s.lesson.totalSeconds,
+      steps: s.lesson.records,
+    },
+    poses: { attempts: s.stats.poseAttempts ?? 0, successes: s.stats.pose ?? 0 },
+    guardActivations: s.stats.guardActivations ?? 0,
+    actions: Object.fromEntries(
       ['kick','hit','catch','toss','throw','delivery','chain','pose','dash','dodge','perfect','encore','rig','hurt']
         .map(action => [action,s.stats[action] ?? 0]),
     ),
@@ -59,11 +66,12 @@ export function createRun(seed = 1) {
     history: [], lastStyle: {}, events: [], props: [], nextId: 1,
     result: null, freeze: 0, slow: 0,
     player: { x: 259, vx: 0, face: 1, dash: 0, dashCooldown: 0, invincible: 0,
-      hurt: 0, kick: 0, pose: 0, posing: false, poseDone: false, holding: false,
+      hurt: 0, kick: 0, pose: 0, poseHeld: false, posing: false, poseDone: false, holding: false,
       receive: 0, kickQueue: 0, catchQueue: 0 },
-    boss: { x: 936, goal: 936, hp: 100, hurt: 0, tell: null, release: 0, guard: 0, guardUntil: 0, seenGuard: false },
+    boss: { x: 936, goal: 936, hp: 100, hurt: 0, tell: null, release: 0, guard: 0, guardUntil: 0 },
     blade: null, pattern: null, patternLog: [], nextPattern: 0,
-    lesson: { index: 0, since: 0, retry: false, passed: false, thrown: false, done: false },
+    lesson: { index: 0, since: 0, startedAt: 0, retry: false, passedAt: null, thrown: false,
+      done: false, totalSeconds: null, records: [] },
     request: null, nextRequest: Infinity, requestIndex: -1, stats: {}, anchor: 259, anchoredAt: 0,
   };
 }
@@ -85,35 +93,46 @@ export function spotlights(s) {
 }
 export const inLight = s => spotlights(s).some(light => Math.abs(light.x - s.player.x) < light.radius);
 export const lessonAt = s => s.lesson.done ? null : LESSON[s.lesson.index];
+export const poseCharge = s => clamp(s.player.pose / POSE_SECONDS,0,1);
 export const protectedOpening = s => s.clock < B.protectionSeconds || !s.lesson.done;
 
 function lessonStep(s) {
   const lesson = s.lesson;
   const phase = lessonAt(s);
-  if (s.time - lesson.since < phase.duration) return;
+  const elapsed = s.clock - lesson.startedAt;
+  const timedOut = phase.maxSeconds && elapsed >= phase.maxSeconds;
+  if (s.time - lesson.since < phase.duration && !timedOut) return;
   if (phase.type) s.props = s.props.filter(prop => prop.lesson !== phase.id || prop.owner === 'riva');
-  if (lesson.passed || lesson.retry || phase.id === 'move') {
+  const passed = lesson.passedAt !== null;
+  if (passed || lesson.retry || phase.id === 'move' || timedOut) {
+    lesson.records.push({
+      id: phase.id, outcome: passed ? 'passed' : 'skipped', rounds: lesson.retry ? 2 : 1,
+      seconds: Number(elapsed.toFixed(2)),
+      successAfterSeconds: passed ? Number((lesson.passedAt-lesson.startedAt).toFixed(2)) : null,
+    });
     lesson.index++;
     if (lesson.index === LESSON.length) {
       lesson.done = true;
+      lesson.totalSeconds = Number(s.clock.toFixed(2));
       s.nextPattern = s.time + .4;
       s.nextRequest = s.time + 3;
       s.anchor = s.player.x;
       s.anchoredAt = s.time;
-      emit(s, 'lessonEnd');
+      emit(s, 'lessonEnd', { poseSkipped: !passed });
     }
     lesson.retry = false;
+    lesson.startedAt = s.clock;
+    lesson.passedAt = null;
   } else {
     lesson.retry = true;
     emit(s, 'lessonRetry', { id: phase.id });
   }
   lesson.since = s.time;
-  lesson.passed = false;
   lesson.thrown = false;
 }
 
 function passLesson(s, id) {
-  if (lessonAt(s)?.id === id) s.lesson.passed = true;
+  if (lessonAt(s)?.id === id && s.lesson.passedAt === null) s.lesson.passedAt = s.clock;
 }
 
 function heatGain(s, amount) {
@@ -133,7 +152,7 @@ function satisfy(s, kind, type) {
   emit(s, 'request', { label: request.label });
 }
 
-export function reward(s, kind, type, x = s.player.x, y = F.floor - 82) {
+export function reward(s, kind, type, x = s.player.x, y = F.floor - 82, details = {}) {
   const [gain, points] = REWARDS[kind];
   const key = kind + (kind === 'hit' ? '/' + type : '');
   s.history = s.history.filter(entry => s.time - entry.at < 12);
@@ -155,7 +174,7 @@ export function reward(s, kind, type, x = s.player.x, y = F.floor - 82) {
     emit(s, 'bored', { x, y });
     s.lastStyle.bored = s.time;
   }
-  emit(s, kind, { type, x, y, gain: earned, stale: factor < .4 });
+  emit(s, kind, { type, x, y, gain: earned, stale: factor < .4, ...details });
   satisfy(s, kind, type);
 }
 
@@ -330,24 +349,26 @@ function hurtPlayer(s, amount, type) {
 }
 
 function hitBoss(s, amount, type, source, precise = false) {
-  if (source === 'kick' || source === 'chain') amount *= B.guardReduction[s.boss.guard];
+  const guardScale = source === 'kick' || source === 'chain' ? B.guardReduction[s.boss.guard] : 1;
+  amount *= guardScale;
   if (source !== 'encore' && source !== 'rig') amount *= precise || source === 'throw' ? B.preciseDamage : B.regularDamage;
   if (source === 'kick') {
-    const wasGuarding = isGuarding(s);
-    s.boss.guard = Math.min(GUARD_LIMIT, s.boss.guard + 1);
+    const previous = s.boss.guard;
+    s.boss.guard = Math.min(GUARD_LIMIT, previous + 1);
     s.boss.guardUntil = s.clock + B.guardWait;
-    if (!wasGuarding && isGuarding(s) && !s.boss.seenGuard) {
-      s.boss.seenGuard = true;
-      emit(s,'guardHelp');
+    const remaining = GUARD_LIMIT - s.boss.guard;
+    if (remaining > 0 && remaining <= 2) emit(s,'guardWarning',{ remaining });
+    if (previous < GUARD_LIMIT && isGuarding(s)) {
+      s.stats.guardActivations = (s.stats.guardActivations ?? 0) + 1;
+      emit(s,'guardHelp', { first: s.stats.guardActivations === 1 });
     }
-    if (wasGuarding) emit(s, 'guard', { x: s.boss.x, y: F.floor - 153 });
   }
   s.boss.hp = Math.max(0, s.boss.hp - amount);
   s.boss.hurt = .37;
   if (source !== 'encore' && source !== 'rig') {
-    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140);
+    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140, { guardScale });
   }
-  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount });
+  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount, guardScale });
 }
 
 function actions(s, input, dt) {
@@ -380,7 +401,10 @@ function actions(s, input, dt) {
   p.posing = Boolean(input.pose && p.dash === 0 && p.hurt === 0 && p.kick === 0);
   const speed = F.speed * (p.holding ? .58 : 1);
   if (p.dash === 0) p.vx = approach(p.vx, p.posing || p.hurt ? 0 : move * speed, dt * 3500);
-  p.x = clamp(p.x + dt * p.vx, F.left, F.right);
+  const nextX = p.x + dt * p.vx;
+  p.x = clamp(nextX, F.left, F.right);
+  if (nextX > F.right || nextX < F.left) p.vx = 0;
+  if (lessonAt(s)?.id === 'move' && Math.abs(p.x - s.anchor) >= 45 && inLight(s)) passLesson(s,'move');
   if (Math.abs(p.x - s.anchor) > 75) {
     s.anchor = p.x;
     s.anchoredAt = s.time;
@@ -434,7 +458,7 @@ function actions(s, input, dt) {
     p.poseDone = false;
   } else if (!p.poseDone) {
     p.pose = inLight(s) ? p.pose + dt : 0;
-    if (p.pose >= .82) {
+    if (p.pose >= POSE_SECONDS) {
       p.poseDone = true;
       passLesson(s,'pose');
       reward(s, 'pose');
@@ -562,6 +586,7 @@ function propStep(s, dt) {
 
 function updateRequest(s) {
   if (s.time < s.nextRequest) return;
+  if (s.request && !s.request.done) emit(s,'requestMiss',{ label:s.request.label });
   s.requestIndex = (s.requestIndex + 1) % REQUESTS.length;
   s.request = { ...REQUESTS[s.requestIndex], done: false, until: s.nextRequest + 15 };
   s.nextRequest += 15;
@@ -571,6 +596,8 @@ function updateRequest(s) {
 export function advance(s, input = {}, dt = STEP) {
   if (s.result) return;
   s.clock = Math.min(F.duration, s.clock + dt);
+  if (input.pose && !s.player.poseHeld) s.stats.poseAttempts = (s.stats.poseAttempts ?? 0) + 1;
+  s.player.poseHeld = Boolean(input.pose);
   if (input.kick && !s.player.kickQueue && !s.player.kick) {
     s.player.kickQueue = .115;
     s.player.kickAim = input.kickAim ?? input;
@@ -591,7 +618,8 @@ export function advance(s, input = {}, dt = STEP) {
     s.boss.guard--;
     s.boss.guardUntil = s.clock + B.guardStep;
   }
-  if (s.time > 6 && s.hype < 100) {
+  const poseRetry = lessonAt(s)?.id === 'pose' && s.lesson.retry;
+  if (s.time > 6 && s.hype < 100 && !poseRetry) {
     const floor = protectedOpening(s) ? Math.min(s.hype,B.protectionFloor) : 0;
     s.hype = Math.max(floor, s.hype - F.decay * dt);
   }

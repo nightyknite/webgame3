@@ -201,7 +201,7 @@ test('各行動の再試行は一度。練習保護は熱狂を20%未満に落�
   assert.ok(successful.lessonHeat >= 60 && successful.lessonHeat <= 75);
 });
 
-test('見切りは5回で成立し初回だけ説明。配達・連鎖・時間でも解除できる', () => {
+test('見切りは残り2回で警告し5回で成立。初回の説明を識別し、配達・連鎖・時間で解除できる', () => {
   const s = sandbox();
   function hit() {
     addProp(s,'knife',{ x:s.boss.x-30,y:450,owner:'riva',source:'kick',vx:270 });
@@ -221,9 +221,76 @@ test('見切りは5回で成立し初回だけ説明。配達・連鎖・時間�
     hit();
     assert.ok(isGuarding(s));
   }
-  assert.equal(takeEvents(s).filter(e=>e.kind==='guardHelp').length,1);
+  const events = takeEvents(s);
+  assert.ok(events.findIndex(e=>e.kind==='guardWarning') < events.findIndex(e=>e.kind==='guardHelp'));
+  assert.deepEqual(events.filter(e=>e.kind==='guardHelp').map(e=>e.first),[true,false,false]);
+  assert.ok(events.some(e=>e.kind==='bossHit' && e.guardScale===.35));
+  assert.equal(playtestLog(s).guardActivations,3);
   tick(s,B.guardWait+B.guardStep+.1);
   assert.ok(s.boss.guard <= GUARD_LIMIT-2);
+});
+
+test('ポーズなしでも6秒以内に練習を抜け、再試行中は自然減少しない', () => {
+  const s = createRun(42);
+  let retryHeat;
+  let poseStart;
+  while (!s.lesson.done && s.clock < 19) {
+    advance(s);
+    if (s.lesson.index === 3 && poseStart === undefined) poseStart = s.clock;
+    if (s.lesson.index === 3 && s.lesson.retry) {
+      retryHeat ??= s.hype;
+      assert.equal(s.hype,retryHeat);
+    }
+  }
+  assert.equal(s.lesson.done,true);
+  assert.ok(s.clock-poseStart <= 6+STEP);
+  assert.equal(s.hype,retryHeat);
+  const { tutorial, poses } = playtestLog(s);
+  assert.equal(tutorial.steps.length,4);
+  assert.equal(tutorial.steps[3].outcome,'skipped');
+  assert.ok(tutorial.steps[3].seconds<=6.01);
+  assert.deepEqual(poses,{ attempts:0, successes:0 });
+  assert.ok(takeEvents(s).some(event=>event.kind==='lessonEnd' && event.poseSkipped));
+  tick(s,2);
+  assert.ok(s.patternLog.length>0);
+});
+
+test('ポーズ試行は押し始めごとに数え、成功までの時間をログに残す', () => {
+  const s = createRun(1);
+  s.lesson.index = 3;
+  s.player.x = spotlights(s)[0].x;
+  tick(s,.22,()=>({ pose:true }));
+  advance(s);
+  tick(s,1.1,()=>({ pose:true }));
+  tick(s,2);
+  const log = playtestLog(s);
+  assert.deepEqual(log.poses,{ attempts:2, successes:1 });
+  assert.equal(log.tutorial.steps[0].outcome,'passed');
+  assert.ok(log.tutorial.steps[0].successAfterSeconds >= 1 && log.tutorial.steps[0].seconds >= 3);
+});
+
+test('台座の前で移動とダッシュの両方が止まる', () => {
+  const s = sandbox();
+  s.player.x = F.right - 14;
+  tick(s,.3,()=>({move:1}));
+  assert.equal(s.player.x,F.right);
+  advance(s,{dash:true,move:1});
+  assert.equal(s.player.x,F.right);
+  assert.ok(s.player.x<756);
+});
+
+test('リクエスト完了・未達成は別々のイベントで通知する', () => {
+  const s = sandbox();
+  s.nextRequest = s.time;
+  advance(s);
+  reward(s,'delivery','flower');
+  assert.ok(takeEvents(s).some(e=>e.kind==='request'));
+  s.nextRequest = s.time;
+  advance(s);
+  assert.ok(!takeEvents(s).some(e=>e.kind==='requestMiss'));
+  s.nextRequest = s.time;
+  advance(s);
+  assert.ok(takeEvents(s).some(e=>e.kind==='requestMiss'));
 });
 
 test('低熱狂で配達すると立て直し報酬が付き、勝利は失敗の得点上限を超える', () => {

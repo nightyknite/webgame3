@@ -22,18 +22,20 @@ python3 -m http.server 8765 --bind 127.0.0.1
 | アンコール | 熱狂100%でSpace | 満タン時に舞台に出るアンコールボタン |
 | 一時停止 | Esc／P | 右上のⅡ |
 
+光の中で C または「ポーズ」を押しっぱなしにすると、キーと照明が満ちて決めポーズになります。練習では最大6秒で次に進みます。戦闘中の操作ガイドは右上の一時停止から見られます。
+
 チカの構えと床に落ちる影で飛び道具を読みます。チカが返球を見切っても、ポーズ・キャッチ投げ・配達・連鎖などで目盛を戻せます。低い熱狂からは観客席への配達で立て直せます。結果画面の「ログをコピー」でシードから行動回数までをJSONとして共有できます。
 
 ## 検証
 
-[調整前後の比較・27試合・数値の一覧・スクリーンショット](verification/balance.md)を参照してください。
+[初見向けの仕上げと再検証](verification/usability/README.md)に今回の結果と画面をまとめました。[前回のバランス調整](verification/balance.md)では調整数値と27試合を確認できます。
 
 ```sh
 node --test stage.test.cjs prototype/sim.test.mjs
 node prototype/verification/playtest.mjs
 ```
 
-PlaywrightとChromeがある環境では、試作サーバー起動後に `node prototype/verification/browser.cjs` でキーボード、マウス、タッチ、クリップボードを検証できます。インストール済みモジュールのパスは `ENCORE_PLAYWRIGHT`、Chrome実行ファイルは `ENCORE_CHROME` で指定できます。
+PlaywrightとChromeがある環境では、試作サーバー起動後に `node prototype/verification/usability.cjs` で、今回の練習と見切り表示を含むブラウザー検証を再実行できます。インストール済みモジュールのパスは `ENCORE_PLAYWRIGHT`、Chrome実行ファイルは `ENCORE_CHROME` で指定できます。
 
 ## 構成
 

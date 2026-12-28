@@ -1,6 +1,6 @@
 export const FIELD = Object.freeze({
   width: 1120, height: 640, floor: 506, duration: 90, gravity: 680,
-  left: 100, right: 1035, crowdGate: 42, kickRange: 93, catchRange: 79,
+  left: 100, right: 723, crowdGate: 42, kickRange: 93, catchRange: 79,
   decay: 0.72, speed: 320, dashSpeed: 860, dashTime: .23, dashCooldown: 1.15,
 });
 export const BALANCE = Object.freeze({
@@ -32,13 +32,14 @@ export const PATTERNS = [
   { id: 'rush', phase: [2], name: '移動連投', span: 2.5, move: 130, actions: [toss(.42, 'knife', -40, .52), toss(.93, 'bomb', 48, 1.02), toss(1.54, 'knife', 100, .55)] },
   { id: 'ricochet', phase: [2], name: '爆弾連投', span: 2.65, move: -130, actions: [toss(.49, 'bomb', -90, .94), toss(1.13, 'knife', 60, .56)] },
 ];
+export const POSE_SECONDS = .82;
 export const LESSON = [
   { id: 'move', duration: 1.65, text: '← →  /  A D　光のほうへ', touch: '◀ ▶　光のほうへ' },
   { id: 'kick', duration: 2.55, tell: .45, flight: .96, type: 'knife',
     text: 'Z　ナイフを蹴り返す', touch: 'キック　ナイフを蹴り返す' },
   { id: 'catch', duration: 2.58, tell: .41, flight: 1.12, type: 'flower',
     text: 'X　花束をキャッチ。もう一度 X で投げる', touch: 'キャッチ　2回目で投げ返す' },
-  { id: 'pose', duration: 3.0, text: '光の中で C 長押し　決めポーズ', touch: '光の中で「ポーズ」長押し' },
+  { id: 'pose', duration: 3.0, maxSeconds: 6, text: '光の中で C を押しっぱなし', touch: '光の中で「ポーズ」を押しっぱなし' },
 ];
 export const REQUESTS = [
   { id: 'flower', label: '花束を観客へ' },

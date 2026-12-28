@@ -1,5 +1,5 @@
 import { FIELD as F } from './data.mjs';
-import { advance, createRun, isGuarding, lessonAt, playtestLog, protectedOpening, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
+import { advance, createRun, isGuarding, lessonAt, playtestLog, poseCharge, inLight, protectedOpening, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
 import { createView } from './view.mjs';
 import { createSound } from './audio.mjs';
 
@@ -30,7 +30,8 @@ let pointerOver = false;
 let aim = 'boss';
 const touchModes = { boss:'チカ', lob:'山なり', roll:'転がす', crowd:'客席' };
 let kickSwipe = null;
-let helpUntil = 0;
+let notice = null;
+let requestFeedback = null;
 let attack = '';
 let attackUntil = 0;
 let previous = performance.now();
@@ -45,7 +46,7 @@ if (telemetry) window.encoreBench = telemetry;
 const actionKeys = { z:'kick',j:'kick',x:'catch',k:'catch',shift:'dash',' ':'encore' };
 const heldKeys = new Set(['arrowleft','arrowright','arrowup','arrowdown','a','d','c','l']);
 const phaseNames = ['I　狙い撃ち','II　二連投・落刃','III　移動連投'];
-const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore','guard-help','heat-protection'].map(id => [id,$(id)]));
+const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore','heat-protection','hud','guide','pose-hold','pose-key','prompt-text'].map(id => [id,$(id)]));
 const requestLabel = displays.request.querySelector('strong');
 const requestTimer = displays.request.querySelector('small');
 const fillHype = $('hype-fill');
@@ -71,6 +72,7 @@ function resetInputs() {
 }
 function screen(next) {
   status = next;
+  displays.hud.hidden = next === 'intro';
   $('overlay').hidden = next === 'playing';
   $('overlay').classList.toggle('modal',next !== 'intro');
   $('intro').hidden = next !== 'intro';
@@ -87,7 +89,8 @@ function start(seed) {
   s = createRun(seed);
   attack = '';
   attackUntil = 0;
-  helpUntil = 0;
+  notice = null;
+  requestFeedback = null;
   accumulator = 0;
   view.reset();
   resetInputs();
@@ -257,24 +260,39 @@ function syncHud() {
   setText(displays.score,String(s.score).padStart(6,'0'));
   setText(displays.clock,Math.max(0,F.duration - s.clock).toFixed(1));
   displays.clock.parentElement.classList.toggle('danger',F.duration - s.clock < 12);
+  const lesson = live ? lessonAt(s) : null;
+  displays.phase.hidden = Boolean(lesson);
   setText(displays.phase,isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
-  displays['guard-help'].hidden = !live || s.clock > helpUntil || helpUntil === 0;
   displays['heat-protection'].hidden = !live || !protectedOpening(s);
   setText(displays.seed,'SEED ' + s.seed);
-  const lesson = live ? lessonAt(s) : null;
-  displays.prompt.hidden = !lesson;
-  if (lesson) {
-    const label = coarse.matches ? lesson.touch : lesson.text;
-    setText(displays.prompt,s.lesson.retry ? 'もう一度　' + label : label);
-    displays.prompt.classList.toggle('retry',s.lesson.retry);
+  displays.guide.hidden = status !== 'pause' && !lesson;
+
+  const validWarning = notice?.tone !== 'warning' || s.boss.guard >= 3;
+  const hint = live && !lesson && notice && s.clock < notice.until && validWarning ? notice : null;
+  const poseLesson = lesson?.id === 'pose';
+  displays.prompt.hidden = !lesson && !hint;
+  displays.prompt.dataset.tone = hint?.tone ?? (s.lesson.retry ? 'retry' : '');
+  displays['pose-hold'].hidden = !poseLesson;
+  if (poseLesson) {
+    const outside = s.player.poseHeld && !inLight(s);
+    setText(displays['prompt-text'],outside ? '先に光の中へ' : s.lesson.retry ? 'もう一度、光の中で' : '光の中で');
+    setText(displays['pose-key'],coarse.matches ? 'ポーズ' : 'C');
+    displays['pose-key'].style.setProperty('--charge',poseCharge(s)*100 + '%');
+    displays['pose-key'].classList.toggle('held',s.player.poseHeld);
+  } else if (lesson || hint) {
+    const label = lesson ? (coarse.matches ? lesson.touch : lesson.text) : (coarse.matches ? hint.touch : hint.label);
+    setText(displays['prompt-text'],lesson && s.lesson.retry ? 'もう一度　' + label : label);
   }
-  displays.request.hidden = !live || !s.request;
-  if (s.request) {
-    setText(requestLabel,s.request.label);
-    setText(requestTimer,s.request.done ? '達成' : Math.max(0,Math.ceil(s.request.until-s.time)) + 's');
-    displays.request.classList.toggle('done',s.request.done);
+
+  const feedback = requestFeedback && s.clock < requestFeedback.until ? requestFeedback : null;
+  const showRequest = live && !lesson && (feedback || (s.request && !s.request.done));
+  displays.request.hidden = !showRequest;
+  if (showRequest) {
+    setText(requestLabel,feedback ? feedback.label : s.request.label);
+    setText(requestTimer,feedback ? (feedback.done ? '✓ 達成' : '✕ 未達成') : Math.max(0,Math.ceil(s.request.until-s.time)) + 's');
+    displays.request.dataset.outcome = feedback ? (feedback.done ? 'done' : 'missed') : '';
   }
-  displays.attack.hidden = !live || !attack || s.time > attackUntil;
+  displays.attack.hidden = !live || Boolean(lesson || hint || feedback) || !attack || s.time > attackUntil;
   if (attack) setText(displays.attack,attack);
   displays.ready.hidden = !live || s.hype < 100 || coarse.matches;
   displays['touch-encore'].hidden = !live || !coarse.matches || s.hype < 100;
@@ -295,9 +313,19 @@ function frame(now) {
     }
     for (const event of takeEvents(s)) {
       if (event.kind === 'pattern') { attack = event.name; attackUntil = s.time + 1.1; }
+      if (event.kind === 'lessonEnd' && event.poseSkipped) {
+        notice = { label:'あとで光の中で C を長押し', touch:'あとで光の中で「ポーズ」を長押し', tone:'retry', until:s.clock+2.6 };
+      }
+      if (event.kind === 'guardWarning' && !(notice?.tone === 'guard' && s.clock < notice.until)) {
+        const label = 'あと' + event.remaining + '回で見切られる';
+        notice = { label, touch:label, tone:'warning', until:s.clock+2.4 };
+      }
       if (event.kind === 'guardHelp') {
-        helpUntil = s.clock + 5;
-        setText(displays['guard-help'],'見切られた！ ポーズ・キャッチ投げ・配達・連鎖で崩せ');
+        const label = event.first ? '見切られた！ ポーズ・投げ・配達で崩せ' : '見切り中　技を変えて崩せ';
+        notice = { label, touch:label, tone:'guard', until:s.clock+(event.first ? 4 : 2.2) };
+      }
+      if (event.kind === 'request' || event.kind === 'requestMiss') {
+        requestFeedback = { label:event.label, done:event.kind==='request', until:s.clock+1.8 };
       }
       view.notify(event,reduced);
       sound.effect(event);

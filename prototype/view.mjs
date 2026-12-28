@@ -1,5 +1,5 @@
 import { FIELD as F, PROPS } from './data.mjs';
-import { GUARD_LIMIT, isGuarding, aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
+import { GUARD_LIMIT, isGuarding, poseCharge, aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
 
 const { width: W, height: H, floor: FLOOR } = F;
 const PAPER = '#fff0d8';
@@ -113,8 +113,8 @@ function propShape(g, type, x, y, angle = 0, scale = 1, hot = false) {
   g.scale(scale, scale);
   if (type === 'knife') {
     polygon(g, [[-28,-7],[-12,-7],[-10,-12],[-5,-11],[-2,-7],[29,-7],[23,2],[11,8],[-5,8],[-8,13],[-13,11],[-14,7],[-28,7]],
-      '#24141e', '#16101b', 3);
-    polygon(g, [[-8,-6],[28,-6],[22,1],[9,7],[-8,6]], '#dddbe9');
+      '#24141e', '#fff1c2', 2.8);
+    polygon(g, [[-8,-6],[28,-6],[22,1],[9,7],[-8,6]], '#fff5e0');
     polygon(g, [[-8,-3],[24,-3],[16,1],[-8,2]], '#fff6df');
     g.fillStyle = '#d64759'; g.fillRect(-27,-4,14,8);
     g.fillStyle = '#f9c683'; g.fillRect(-12,-10,4,20);
@@ -241,13 +241,18 @@ function chika(g, s, img, aspect, reduced, playing) {
 function guardMeter(g, x, y, guard) {
   g.fillStyle = '#201226ee';
   g.fillRect(x-73,y-24,146,48);
-  g.strokeStyle = guard===GUARD_LIMIT ? '#ffd3f1' : '#a26d90';
+  const full = guard === GUARD_LIMIT;
+  const remaining = GUARD_LIMIT - guard;
+  const warning = remaining <= 2;
+  const accent = full ? '#ffe179' : warning ? '#ffae79' : '#ffd2ee';
+  g.strokeStyle = warning ? accent : '#a26d90';
+  g.lineWidth = warning ? 2.5 : 1;
   g.strokeRect(x-73,y-24,146,48);
-  text(g,guard===GUARD_LIMIT ? '見切り中　35%' : '見切りまで あと' + (GUARD_LIMIT-guard),x,y-5,18);
+  text(g,full ? '見切り中　返球35%' : '見切りまで あと' + remaining,x,y-5,18,accent);
   for (let i = 0; i < GUARD_LIMIT; i++) {
     const left = x-61+i*25;
     polygon(g,[[left+3,y+3],[left+21,y+3],[left+18,y+14],[left,y+14]],
-      i < guard ? '#ff8cce' : '#573551','#a26991',1);
+      i < guard ? (warning ? accent : '#ff8cce') : '#573551','#a26991',1);
   }
 }
 
@@ -276,7 +281,7 @@ function riva(g, s, assets, aspect) {
     g.rotate(.04);
     actor(g, assets.kick, 150, -18, -1);
   } else if (p.posing) {
-    g.rotate(-.15 - .10 * Math.min(1,p.pose / .82));
+    g.rotate(-.15 - .10 * poseCharge(s));
     g.scale(.89,1.04);
     actor(g, assets.riva, 150, 0, -5);
     star(g, -49,-103,11,ACID); star(g,44,-145,13,PAPER);
@@ -302,22 +307,25 @@ function riva(g, s, assets, aspect) {
   g.restore();
   if (p.posing && inLight(s)) {
     g.fillStyle = '#1c1122'; g.fillRect(p.x-29,FLOOR-200,58,5);
-    g.fillStyle = ACID; g.fillRect(p.x-29,FLOOR-200,58 * Math.min(1,p.pose/.82),5);
+    g.fillStyle = ACID; g.fillRect(p.x-29,FLOOR-200,58 * poseCharge(s),5);
   }
 }
 
 function audience(g, s, reduced) {
+  const charge = poseCharge(s);
   for (let row = 0; row < 2; row++) {
     for (let i = 0; i < (row ? 18 : 24); i++) {
       const x = i * (row ? 68 : 49) + (row ? 4 : -18);
-      const amplitude = reduced ? 2 : s.hype > 72 ? 21 : s.hype > 30 ? 5 : 2;
+      const near = Math.abs(x-s.player.x);
+      const excitement = near < 290 ? charge * (1-near/290) : 0;
+      const amplitude = reduced ? 2 : (s.hype > 72 ? 21 : s.hype > 30 ? 5 : 2) + excitement*25;
       const lift = Math.max(0, Math.sin(s.time * (s.hype > 72 ? 9 : 3) + i * 1.813 + row)) * amplitude;
       const size = ((i * 37) % 12) + (row ? 16 : 11);
       const y = (row ? 600 : 573) - lift - ((i * 11) % 13);
       const tint = row ? '#130f1b' : '#251527';
       ellipse(g,x,y,size,size*1.03,tint,row ? '#361c36' : '#54283d');
       ellipse(g,x,y+49,size*1.92,52,tint);
-      if ((i + row) % 3 === 0 || s.hype > 72) {
+      if ((i + row) % 3 === 0 || s.hype > 72 || excitement > .35) {
         g.strokeStyle = tint;
         g.lineWidth = row ? 10 : 8;
         g.lineCap = 'round';
@@ -325,13 +333,14 @@ function audience(g, s, reduced) {
         g.lineTo(x+size*1.4,y+13);
         g.lineTo(x+size*(s.hype < 30 ? 1.9 : 1.45),y-(s.hype > 72 ? 25 : 8));
         g.stroke();
+        if (excitement > .35 && !row) star(g,x+size*1.55,y-16,5+excitement*5,'#ffd766');
       }
     }
   }
 }
 
 const LABELS = { hit: 'チカに命中', delivery: '観客へ配達', chain: '連鎖', catch: 'キャッチ', throw: 'キャッチ投げ',
-  pose: '決めポーズ', dodge: 'ギリギリ回避', perfect: 'PERFECT', rig: '落刃コンボ', encore: 'ENCORE!', bored: '観客が飽きてきた', guard: 'チカが見切った', hurt: '被弾' };
+  pose: '決めポーズ', dodge: 'ギリギリ回避', perfect: 'PERFECT', rig: '落刃コンボ', encore: 'ENCORE!', bored: '観客が飽きてきた', hurt: '被弾' };
 const bursts = new Set(['kick','bossHit','sweep','explode','blade','perfect','delivery','chain','pose','encore','hurt','dodge','catch','fuse']);
 
 export function createView(canvas) {
@@ -345,10 +354,18 @@ export function createView(canvas) {
   let elapsed = 0;
 
   function notify(e, reduced) {
-    if (LABELS[e.kind]) {
+    const reducedHit = e.kind === 'bossHit' && e.guardScale < 1;
+    const label = reducedHit ? '見切り・返球' + Math.round(e.guardScale*100) + '%  −' + e.amount.toFixed(1) + 'pt'
+      : e.kind === 'hit' && e.guardScale < 1 ? null : LABELS[e.kind];
+    if (label) {
+      const bossCaption = reducedHit || e.kind === 'hit' || e.kind === 'throw';
+      if (bossCaption) {
+        const previous = captions.findIndex(caption=>caption.bossCaption);
+        if (previous!==-1) captions.splice(previous,1);
+      }
       const x = Math.max(105, Math.min(995,e.x ?? 560));
-      captions.push({ text: LABELS[e.kind], x, y: (e.y ?? 290) - (e.kind === 'perfect' ? 89 : 39),
-        color: e.kind === 'hurt' || e.kind === 'bored' ? '#ff8d9f' : ACID, age: 0, large: ['perfect','encore','chain'].includes(e.kind) });
+      captions.push({ text: label, bossCaption, x, y: (e.y ?? 290) - (e.kind === 'perfect' ? 89 : 39),
+        color: reducedHit ? '#ffd870' : e.kind === 'hurt' || e.kind === 'bored' ? '#ff8d9f' : ACID, age: 0, large: ['perfect','encore','chain'].includes(e.kind) });
       if (captions.length > 10) captions.shift();
     }
     if (e.kind === 'encore') banner = .85;
@@ -378,12 +395,20 @@ export function createView(canvas) {
     g.drawImage(background,0,0);
     g.save();
     if (!reduced && shake) g.translate(Math.sin(elapsed*119)*shake,Math.cos(elapsed*106)*shake*.54);
+    const pose = poseCharge(s);
     for (const light of spotlights(s)) {
+      const charge = Math.abs(light.x-s.player.x) < light.radius ? pose : 0;
       const ray = g.createLinearGradient(light.x,65,light.x,FLOOR);
-      ray.addColorStop(0,'#ffe9a900'); ray.addColorStop(1,'#ffdf8b22');
+      ray.addColorStop(0,'#ffe9a900');
+      ray.addColorStop(1,'rgba(255,221,139,' + (.13+charge*.37) + ')');
       polygon(g,[[light.x*.35+248,48],[light.x-lightRadius(light),FLOOR],[light.x+lightRadius(light),FLOOR]],ray);
       ellipse(g,light.x,FLOOR,light.radius,19,'#ffcf8529','#e3b17b66');
       ellipse(g,light.x,FLOOR,light.radius*.81,12,'#ffcf8527');
+      if (charge > 0) {
+        g.beginPath();
+        g.ellipse(light.x,FLOOR,light.radius,19,0,Math.PI,Math.PI+charge*Math.PI*2);
+        g.strokeStyle = '#fff2a7'; g.lineWidth = 5; g.stroke();
+      }
     }
     if (s.boss.tell?.high && s.pattern.target !== null) {
       const x = s.pattern.target;
@@ -392,16 +417,24 @@ export function createView(canvas) {
     }
     rig(g,s,reduced);
     targetDais(g,s.boss);
+    for (const prop of s.props) {
+      const altitude = Math.max(0,FLOOR-prop.y);
+      const rx = PROPS[prop.type].radius*(1.1+altitude/850);
+      g.lineWidth = 1.5;
+      ellipse(g,prop.x,FLOOR+3,rx,6,'#120d1bc9','#efd4ab77');
+    }
     polygon(g,[[18,476],[70,476],[95,518],[7,524]],'#6b2b4b','#27162d',4);
     text(g,'◀ 客席',51,503,18,'#ffd9a1');
     const aspect = Math.max(1,Math.min(1.52,(h/H)/(w/W)));
     chika(g,s,assets.chika,aspect,reduced,!input.intro);
     if (!input.intro) riva(g,s,assets,aspect);
     for (const p of s.props) {
-      const altitude = Math.max(0,FLOOR-p.y);
-      g.globalAlpha = Math.max(.18,.68-altitude/490);
-      ellipse(g,p.x,FLOOR+3,PROPS[p.type].radius*(1+altitude/500),5,'#0d0b14');
-      g.globalAlpha = 1;
+      if (p.type === 'knife' && !p.grounded && Math.abs(p.vx) > 180) {
+        const tipX = p.x-p.vx*.045, tipY = p.y-p.vy*.045;
+        const glow = g.createLinearGradient(tipX,tipY,p.x,p.y);
+        glow.addColorStop(0,'#fff4b000'); glow.addColorStop(1,'#fff0adcc');
+        polygon(g,[[tipX,tipY],[p.x,p.y-6],[p.x,p.y+6]],glow);
+      }
       propShape(g,p.type,p.x,p.y,p.angle,PROP_SCALE,p.fuse < 1.35 && (reduced || p.fuseTick > .075 + p.fuse*.16));
     }
     const candidate = input.active ? kickCandidate(s) : null;
