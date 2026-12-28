@@ -1,0 +1,85 @@
+:root{color-scheme:dark;--paper:#fff1d8;--dim:#c1a9b9;--red:#ff4354;--acid:#eaff4b;--line:#4a2c43;--ink:#140e18}
+*{box-sizing:border-box}
+body{margin:0;background:#100c14;color:var(--paper);font:600 14px/1.45 "Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;min-height:100dvh}
+[hidden]{display:none!important}
+button{background:#241824;color:var(--paper);border:1px solid #654357;padding:.55em .85em;font:inherit;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+button:active{filter:brightness(1.35)}
+button:disabled{cursor:default;opacity:.43;outline:none}
+.theatre{max-width:1440px;min-height:100dvh;margin:auto;padding:0 clamp(12px,3.45vw,54px);display:flex;flex-direction:column;justify-content:center}
+.mast,.settings,.meter-title,.guide-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mast{padding:12px 0;border-bottom:1px solid var(--line)}
+.wordmark{font-weight:950;letter-spacing:.12em}
+.signal,.eyebrow i{display:inline-block;width:8px;height:8px;background:var(--red);border-radius:50%;box-shadow:0 0 12px #ff4354b0;margin-right:6px}
+.settings button{font-size:12px;white-space:nowrap}
+.hud{display:grid;grid-template-columns:1fr minmax(84px,11%) 1fr;gap:clamp(12px,3.5vw,51px);align-items:center;padding:13px 0 10px}
+.gauge{min-width:0}
+.meter-title{font-size:12px;letter-spacing:.08em}
+.meter-title strong,.clock strong{font:900 clamp(18px,2.4vw,34px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.hype .meter-title strong,.hype .small,.ready{color:var(--acid)}
+.boss .meter-title strong,.boss .small{color:#ff8191}
+.track{height:9px;border:1px solid #684258;background:#2c1c29;margin:4px 0 3px;overflow:hidden;transform:skewX(-8deg)}
+.track div{height:100%;width:100%;transform-origin:left;background:repeating-linear-gradient(110deg,#edff54 0 18px,#cddf33 19px 20px)}
+.boss .track div{background:repeating-linear-gradient(110deg,#ff435e 0 18px,#db314c 19px 20px)}
+.small,.clock span,.seed,kbd{font:700 10px/1.1 ui-monospace,monospace;letter-spacing:.08em}
+.clock{display:grid;gap:4px;text-align:center;border-inline:1px solid var(--line);padding:0 6px}
+.clock span{color:var(--dim)}
+.clock.danger strong{color:var(--red)}
+.stage{position:relative;width:100%;height:min(57.14cqw,calc(100dvh - 202px));min-height:340px;border:1px solid #725166;isolation:isolate;overflow:hidden;background:#211326;container-type:inline-size}
+.theatre{container-type:inline-size}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage-top{position:absolute;inset:3.5% 4% auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#request,#attack,.prompt,.ready{background:#180f1eea;border:1px solid #6b455e;box-shadow:2px 3px #130e17;padding:.5em .75em;font-size:clamp(11px,1.5cqw,16px)}
+#request{display:grid;grid-template-columns:auto auto;column-gap:8px}
+#request span{grid-column:1/-1;font-size:.72em;color:var(--acid)}
+#request small{color:var(--dim);white-space:nowrap;align-self:end}
+#request.done{border-color:var(--acid)}
+#attack{align-self:start;margin-left:auto;color:#ff9da8}
+.prompt,.ready{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;pointer-events:none}
+.prompt{bottom:5%;border-color:#96835a}.ready{bottom:17%;font-weight:900;border-color:var(--acid)}
+.overlay{position:absolute;inset:0;display:grid;align-items:center;background:linear-gradient(90deg,#140e18f5 0%,#140e18e6 25%,#140e1870 55%,#140e1810 90%)}
+.overlay.modal{justify-items:center;background:#120d18bb}
+.intro{padding:5% 7%;max-width:76%;justify-self:start;position:relative}
+.eyebrow{color:var(--acid);font:850 clamp(11px,1.4cqw,17px)/1.4 system-ui,sans-serif;letter-spacing:.10em}
+h1{font-size:clamp(44px,9cqw,118px);line-height:.9;letter-spacing:-.095em;font-weight:1000;margin:.15em 0 .22em;transform:skew(-6deg);text-shadow:4px 5px #651e36,-1px -1px #140e18}
+h1 span{font-size:.52em;margin-left:.12em}
+h1 em{font-style:normal;color:var(--red);white-space:nowrap}
+.intro p{margin:0 0 1.15em;font-size:clamp(11px,1.6cqw,17px);line-height:1.7}
+.primary{background:var(--acid);color:#171019;border:0;font-weight:950;box-shadow:4px 4px #a7344b;padding:.7em 1.35em}
+.primary span{padding-left:1.2em}
+.dialog{width:min(88%,460px);padding:clamp(12px,4cqw,36px);background:#231426;border:1px solid #a36b84;box-shadow:6px 6px #ab2c49;text-align:center}
+.dialog h2{font-size:clamp(21px,5cqw,54px);margin:.15em 0;line-height:1.05}
+.dialog em{font-style:normal;color:var(--acid)}
+.dialog p{margin:.65em 0;font-size:clamp(10px,2.4cqw,15px)}
+.dialog button{margin:.4em .15em}
+.guide{padding:11px 0 14px;color:var(--dim)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;margin-bottom:7px}
+kbd{color:var(--paper);background:#251824;border:1px solid var(--line);padding:2px 5px}
+.guide-bottom{font-size:11px}.seed{white-space:nowrap;color:#e0b0c5}
+.touch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.touch button{min-height:44px;touch-action:none;padding:.35em .2em;font-weight:800;white-space:nowrap;font-size:12px}
+.touch .kick{background:var(--acid);color:var(--ink)}
+@media (max-width:670px){
+  .theatre{justify-content:flex-start;padding-top:3px}
+  .mast{padding:8px 0;gap:4px}.wordmark{font-size:11px;letter-spacing:.015em}
+  .settings{gap:4px}.settings button{font-size:10px;padding:.45em .48em}
+  .stage{height:auto;aspect-ratio:1.42;min-height:0}
+  .hud{padding:8px 0;gap:10px;grid-template-columns:1fr 59px 1fr}
+  .meter-title{font-size:10px}.track{height:6px}
+  .guide{padding:8px 0}.guide-bottom{gap:4px;font-size:9px}
+  .intro{max-width:94%;padding:4% 6%}.intro p{font-size:10px}
+  h1{font-size:clamp(33px,10cqw,66px)}
+  .primary{font-size:12px}
+  .prompt,.ready{padding:.35em .5em;font-size:10px}
+  #request,#attack{font-size:10px}
+}
+@media (pointer:coarse){.keys{display:none}}
+.touch-guide{display:none}
+@media (pointer:coarse){
+  .mouse-guide{display:none}
+  .touch-guide{display:inline}
+  .touch button{min-height:51px}
+}
+@media (max-width:670px) and (min-height:665px) and (pointer:coarse){
+  .theatre{justify-content:center;padding-block:12px}
+}

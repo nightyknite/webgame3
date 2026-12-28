@@ -1,0 +1,79 @@
+{
+  "browser": "159.0.8154.113",
+  "desktopLoad": {
+    "load": 66.5,
+    "fcp": 100,
+    "stageAssetsEnd": 32.8,
+    "initialBytes": 143089
+  },
+  "keyboard": {
+    "stats": {
+      "hit": 1,
+      "catch": 1,
+      "delivery": 1,
+      "pose": 1,
+      "hurt": 3
+    },
+    "performance": {
+      "frames": 1011,
+      "fps": 59.94,
+      "frameMedian": 16.7,
+      "frameP95": 16.8,
+      "frameOver20": 1,
+      "updateMedian": 0.8,
+      "updateP95": 1.3,
+      "maxWork": 46.4
+    }
+  },
+  "mouse": {
+    "stats": {
+      "hit": 1,
+      "catch": 1,
+      "delivery": 1
+    }
+  },
+  "mobileLoad": {
+    "load": 29.5,
+    "fcp": 32,
+    "stageAssetsEnd": 29.4,
+    "initialBytes": 142754
+  },
+  "mobile": {
+    "stats": {
+      "hit": 1,
+      "catch": 1,
+      "throw": 1,
+      "pose": 1,
+      "hurt": 1
+    },
+    "performance": {
+      "frames": 775,
+      "fps": 59.77,
+      "frameMedian": 16.7,
+      "frameP95": 16.8,
+      "frameOver20": 2,
+      "updateMedian": 0.6,
+      "updateP95": 1,
+      "maxWork": 42.5
+    }
+  },
+  "finalPhase": {
+    "patterns": [
+      "tracking",
+      "double",
+      "ricochet",
+      "blade",
+      "gift"
+    ],
+    "performance": {
+      "frames": 722,
+      "fps": 59.18,
+      "frameMedian": 16.7,
+      "frameP95": 16.7,
+      "frameOver20": 2,
+      "updateMedian": 0.8,
+      "updateP95": 1.1,
+      "maxWork": 44.9
+    }
+  }
+}
