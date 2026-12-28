@@ -1,3 +1,4 @@
+import { MUMU, mournRemaining } from './mumu.mjs';
 import { FIELD as F } from './data.mjs';
 import { advance, createRun, isGuarding, lessonAt, playtestLog, poseCharge, inLight, protectedOpening, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
 import { createView } from './view.mjs';
@@ -28,7 +29,7 @@ let queued = {};
 let pointer = null;
 let pointerOver = false;
 let aim = 'boss';
-const touchModes = { boss:'チカ', lob:'山なり', roll:'転がす', crowd:'客席' };
+const touchModes = { lob:'山なり', roll:'転がす', crowd:'客席' };
 let kickSwipe = null;
 let notice = null;
 let requestFeedback = null;
@@ -45,6 +46,7 @@ const telemetry = params.has('bench') ? {
 if (telemetry) window.encoreBench = telemetry;
 const actionKeys = { z:'kick',j:'kick',x:'catch',k:'catch',shift:'dash',' ':'encore' };
 const heldKeys = new Set(['arrowleft','arrowright','arrowup','arrowdown','a','d','c','l']);
+const bossName = () => s.mumu ? MUMU.name : 'チカ';
 const phaseNames = ['I　狙い撃ち','II　二連投・落刃','III　移動連投'];
 const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore','heat-protection','hud','guide','pose-hold','pose-key','prompt-text'].map(id => [id,$(id)]));
 const requestLabel = displays.request.querySelector('strong');
@@ -85,8 +87,10 @@ function screen(next) {
   if (next === 'pause') $('resume').focus();
   if (next === 'result') $('retry').focus();
 }
-function start(seed) {
-  s = createRun(seed);
+function start(seed, encounter = s.encounter) {
+  s = createRun(seed,encounter);
+  document.body.dataset.encounter = s.encounter;
+  $('boss-name').textContent = bossName();
   attack = '';
   attackUntil = 0;
   notice = null;
@@ -115,17 +119,17 @@ function togglePause() {
 function end() {
   sound.pause();
   resetInputs();
-  $('verdict').textContent = { win:'勝利 ／ チカの余裕を削り切った',hype:'敗北 ／ 熱狂が尽きた',timeout:'敗北 ／ 時間切れ' }[s.result];
+  $('verdict').textContent = { win:'勝利 ／ ' + bossName() + 'の余裕を削り切った',hype:'敗北 ／ 熱狂が尽きた',timeout:'敗北 ／ 時間切れ' }[s.result];
   $('rank').textContent = rankOf(s);
   $('result-score').textContent = s.score.toLocaleString() + ' 点 ／ ' + s.clock.toFixed(1) + ' 秒';
   $('result-bonus').textContent = s.result === 'win'
     ? ['勝利 +' + s.bonuses.win.toLocaleString(), '残り時間 +' + s.bonuses.time.toLocaleString(),
         '残り熱狂 +' + s.bonuses.heat.toLocaleString()].join('　')
-    : 'チカの余裕 あと ' + Math.ceil(s.boss.hp) + '% ／ 残り熱狂 ' + Math.floor(s.hype) + '%';
+    : bossName() + 'の余裕 あと ' + Math.ceil(s.boss.hp) + '% ／ 残り熱狂 ' + Math.floor(s.hype) + '%';
   $('result-log').value = JSON.stringify(playtestLog(s),null,2);
   $('result-log').hidden = true;
   $('copy-status').hidden = true;
-  $('result-styles').textContent = ['チカ命中 ' + ((s.stats.hit??0)+(s.stats.throw??0)), '配達 ' + (s.stats.delivery??0), '連鎖 ' + (s.stats.chain??0), 'ポーズ ' + (s.stats.pose??0)].join('　');
+  $('result-styles').textContent = [bossName() + '命中 ' + ((s.stats.hit??0)+(s.stats.throw??0)), '配達 ' + (s.stats.delivery??0), '連鎖 ' + (s.stats.chain??0), 'ポーズ ' + (s.stats.pose??0)].join('　');
   screen('result');
 }
 function pointerAt(event) {
@@ -177,8 +181,9 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 function updateTouchAim(mode) {
   aim = mode;
-  $('touch-aim').textContent = touchModes[mode];
-  $('touch-kick').setAttribute('aria-label','キック。狙い ' + touchModes[mode]);
+  const label = mode==='boss' ? bossName() : touchModes[mode];
+  $('touch-aim').textContent = label;
+  $('touch-kick').setAttribute('aria-label','キック。狙い ' + label);
 }
 for (const button of $('touch').querySelectorAll('button[data-hold],button[data-action]:not(#touch-kick)')) {
   button.addEventListener('pointerdown', e => {
@@ -232,7 +237,19 @@ $('copy-log').onclick = async () => {
     copyStatus.textContent = '選択したログを手動でコピーできます';
   }
 };
-$('start').onclick = () => start(s.seed);
+$('start').onclick = () => start(s.seed,'chika');
+$('start-mumu').onclick = () => start(s.seed,'mumu');
+for (const button of document.querySelectorAll('[data-title]')) {
+  button.onclick = () => {
+    sound.pause();
+    resetInputs();
+    view.reset();
+    s = createRun(s.seed);
+    document.body.dataset.encounter = 'chika';
+    screen('intro');
+    $('start').focus();
+  };
+}
 $('retry').onclick = () => start(randomSeed());
 $('same').onclick = $('pause-retry').onclick = () => start(s.seed);
 $('pause').onclick = $('resume').onclick = togglePause;
@@ -261,19 +278,25 @@ function syncHud() {
   setText(displays.clock,Math.max(0,F.duration - s.clock).toFixed(1));
   displays.clock.parentElement.classList.toggle('danger',F.duration - s.clock < 12);
   const lesson = live ? lessonAt(s) : null;
-  displays.phase.hidden = Boolean(lesson);
-  setText(displays.phase,isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
+  const mourning = live ? mournRemaining(s) : 0;
+  const mumuPhase = ['I　花と刃','II　花輪と爆弾','III　棺と落刃'];
+  displays.phase.hidden = Boolean(lesson) && !s.mumu;
+  setText(displays.phase,s.mumu ? (mourning ? '黙祷　返球150%' : mumuPhase[phaseOf(s.boss.hp)]) : isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
   displays['heat-protection'].hidden = !live || !protectedOpening(s);
   setText(displays.seed,'SEED ' + s.seed);
   displays.guide.hidden = status !== 'pause' && !lesson;
 
-  const validWarning = notice?.tone !== 'warning' || s.boss.guard >= 3;
+  const validWarning = s.mumu || notice?.tone !== 'warning' || s.boss.guard >= 3;
   const hint = live && !lesson && notice && s.clock < notice.until && validWarning ? notice : null;
   const poseLesson = lesson?.id === 'pose';
-  displays.prompt.hidden = !lesson && !hint;
-  displays.prompt.dataset.tone = hint?.tone ?? (s.lesson.retry ? 'retry' : '');
+  displays.prompt.hidden = !lesson && !hint && !mourning;
+  displays.prompt.dataset.tone = mourning ? 'mourning' : hint?.tone ?? (s.lesson.retry ? 'retry' : '');
   displays['pose-hold'].hidden = !poseLesson;
-  if (poseLesson) {
+  if (mourning) {
+    const seconds = (Math.ceil(mourning*10)/10).toFixed(1);
+    const instruction = lesson ? (coarse.matches ? 'キックを→で返す' : '小道具をムムへ返す') : '返球150%';
+    setText(displays['prompt-text'],'黙祷中・今だ！　' + seconds + '秒　' + instruction);
+  } else if (poseLesson) {
     const outside = s.player.poseHeld && !inLight(s);
     setText(displays['prompt-text'],outside ? '先に光の中へ' : s.lesson.retry ? 'もう一度、光の中で' : '光の中で');
     setText(displays['pose-key'],coarse.matches ? 'ポーズ' : 'C');
@@ -292,7 +315,7 @@ function syncHud() {
     setText(requestTimer,feedback ? (feedback.done ? '✓ 達成' : '✕ 未達成') : Math.max(0,Math.ceil(s.request.until-s.time)) + 's');
     displays.request.dataset.outcome = feedback ? (feedback.done ? 'done' : 'missed') : '';
   }
-  displays.attack.hidden = !live || Boolean(lesson || hint || feedback) || !attack || s.time > attackUntil;
+  displays.attack.hidden = !live || Boolean(lesson || hint || feedback || mourning) || !attack || s.time > attackUntil;
   if (attack) setText(displays.attack,attack);
   displays.ready.hidden = !live || s.hype < 100 || coarse.matches;
   displays['touch-encore'].hidden = !live || !coarse.matches || s.hype < 100;
@@ -312,6 +335,10 @@ function frame(now) {
       accumulator -= STEP;
     }
     for (const event of takeEvents(s)) {
+      if (event.kind === 'mournEnd') {
+        const label = '盾が戻った　配達・ポーズで静寂を崩せ';
+        notice = {label,touch:label,tone:'warning',until:s.clock+2.3};
+      }
       if (event.kind === 'pattern') { attack = event.name; attackUntil = s.time + 1.1; }
       if (event.kind === 'lessonEnd' && event.poseSkipped) {
         notice = { label:'あとで光の中で C を長押し', touch:'あとで光の中で「ポーズ」を長押し', tone:'retry', until:s.clock+2.6 };
@@ -331,7 +358,7 @@ function frame(now) {
       sound.effect(event);
       if (telemetry) telemetry.events.push({ ...event, at:s.time });
     }
-    sound.update(s.hype);
+    sound.update(s.hype,mournRemaining(s)>0);
     if (s.result) end();
   }
   syncHud();

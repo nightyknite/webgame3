@@ -1,3 +1,4 @@
+import { MUMU, MUMU_LESSON, MUMU_PATTERNS, mournRemaining } from './mumu.mjs';
 import { FIELD as F, BALANCE as B, PROPS, PATTERNS, TRACKING, LESSON, POSE_SECONDS, REQUESTS, REWARDS } from './data.mjs';
 
 export const STEP = 1 / 120;
@@ -22,7 +23,10 @@ export function playtestLog(s) {
   const round = value => Number(value.toFixed(2));
   return {
     seed: s.seed, result: s.result, seconds: round(s.clock), remainingSeconds: round(F.duration - s.clock),
-    heat: round(s.hype), chikaRemainingPercent: round(s.boss.hp), score: s.score,
+    heat: round(s.hype), score: s.score,
+    ...(s.mumu ? { encounter:'mumu', mumuRemainingPercent:round(s.boss.hp),
+      mourning:{ windows:s.mumu.windows, exposedDamage:round(s.mumu.exposedDamage),
+        shieldedDamage:round(s.mumu.shieldedDamage) } } : { chikaRemainingPercent:round(s.boss.hp) }),
     rank: rankOf(s), bonuses: s.bonuses,
     tutorial: {
       completed: s.lesson.done, seconds: s.lesson.totalSeconds,
@@ -60,9 +64,12 @@ export function seedRandom(seed) {
   };
 }
 
-export function createRun(seed = 1) {
+export function createRun(seed = 1, boss = 'chika') {
   return {
-    seed, random: seedRandom(seed), time: 0, clock: 0, hype: B.startingHeat, score: 0, bonuses: { win: 0, time: 0, heat: 0 }, variety: 0,
+    seed, encounter: boss === 'mumu' ? 'mumu' : 'chika',
+    mumu: boss === 'mumu' ? { silence:MUMU.silence, until:0, windows:0, offeringAt:0,
+      offerings:0, exposedDamage:0, shieldedDamage:0 } : null,
+    random: seedRandom(seed), time: 0, clock: 0, hype: B.startingHeat, score: 0, bonuses: { win: 0, time: 0, heat: 0 }, variety: 0,
     history: [], lastStyle: {}, events: [], props: [], nextId: 1,
     result: null, freeze: 0, slow: 0,
     player: { x: 259, vx: 0, face: 1, dash: 0, dashCooldown: 0, invincible: 0,
@@ -92,7 +99,8 @@ export function spotlights(s) {
   ];
 }
 export const inLight = s => spotlights(s).some(light => Math.abs(light.x - s.player.x) < light.radius);
-export const lessonAt = s => s.lesson.done ? null : LESSON[s.lesson.index];
+const lessonsFor = s => s.mumu ? MUMU_LESSON : LESSON;
+export const lessonAt = s => s.lesson.done ? null : lessonsFor(s)[s.lesson.index];
 export const poseCharge = s => clamp(s.player.pose / POSE_SECONDS,0,1);
 export const protectedOpening = s => s.clock < B.protectionSeconds || !s.lesson.done;
 
@@ -101,25 +109,30 @@ function lessonStep(s) {
   const phase = lessonAt(s);
   const elapsed = s.clock - lesson.startedAt;
   const timedOut = phase.maxSeconds && elapsed >= phase.maxSeconds;
-  if (s.time - lesson.since < phase.duration && !timedOut) return;
+  const readyToMourn = s.mumu && phase.id==='delivery' && s.mumu.silence===0;
+  if (s.time - lesson.since < phase.duration && !timedOut && !readyToMourn) return;
   if (phase.type) s.props = s.props.filter(prop => prop.lesson !== phase.id || prop.owner === 'riva');
   const passed = lesson.passedAt !== null;
-  if (passed || lesson.retry || phase.id === 'move' || timedOut) {
+  if (passed || lesson.retry || phase.id === 'move' || timedOut || readyToMourn) {
     lesson.records.push({
       id: phase.id, outcome: passed ? 'passed' : 'skipped', rounds: lesson.retry ? 2 : 1,
       seconds: Number(elapsed.toFixed(2)),
       successAfterSeconds: passed ? Number((lesson.passedAt-lesson.startedAt).toFixed(2)) : null,
     });
     lesson.index++;
-    if (lesson.index === LESSON.length) {
+    if (lesson.index === lessonsFor(s).length) {
       lesson.done = true;
       lesson.totalSeconds = Number(s.clock.toFixed(2));
       s.nextPattern = s.time + .4;
       s.nextRequest = s.time + 3;
       s.anchor = s.player.x;
       s.anchoredAt = s.time;
-      emit(s, 'lessonEnd', { poseSkipped: !passed });
+      emit(s, 'lessonEnd', { poseSkipped: !s.mumu && !passed });
     }
+    if (s.mumu && lessonAt(s)?.id === 'delivery') {
+      breakSilence(s,Math.max(0,s.mumu.silence-2));
+    }
+    if (s.mumu && lessonAt(s)?.id === 'mourning') openMourning(s);
     lesson.retry = false;
     lesson.startedAt = s.clock;
     lesson.passedAt = null;
@@ -150,6 +163,7 @@ function satisfy(s, kind, type) {
   addScore(s,Math.round(340 * multiplier(s)));
   s.hype = Math.min(100, s.hype + heatGain(s,10));
   emit(s, 'request', { label: request.label });
+  if (s.mumu) breakSilence(s,MUMU.relief.request);
 }
 
 export function reward(s, kind, type, x = s.player.x, y = F.floor - 82, details = {}) {
@@ -167,7 +181,12 @@ export function reward(s, kind, type, x = s.player.x, y = F.floor - 82, details 
   s.hype += earned;
   addScore(s,Math.round(points * factor * multiplier(s)));
   s.stats[kind] = (s.stats[kind] ?? 0) + 1;
-  if (B.guardRelief[kind] && factor > .38) {
+  if (s.mumu) {
+    const relief = MUMU.relief[kind] ?? 0;
+    if (kind === 'delivery' && type === 'flower') passLesson(s,'delivery');
+    if (relief) breakSilence(s,factor > .38 && (kind!=='delivery' || type==='flower') ? relief : 1);
+  }
+  if (!s.mumu && B.guardRelief[kind] && factor > .38) {
     s.boss.guard = Math.max(0, s.boss.guard - B.guardRelief[kind]);
   }
   if (factor < .4 && s.time - (s.lastStyle.bored ?? -4) > 3) {
@@ -190,47 +209,119 @@ export function addProp(s, type, options = {}) {
 
 function throwAt(s, action, tutorial = false) {
   const type = action.type;
-  const x = s.boss.x - 42;
-  const y = F.floor - 149;
+  const x = action.crowd ? 64 : s.boss.x - 42;
+  const y = action.crowd ? F.floor - 70 : F.floor - 149;
   const targetX = tutorial ? clamp(s.player.x, 125, 730) : clamp(action.target, 125, 810);
   const flight = action.flight;
   const targetY = F.floor - (action.high ? 151 : type === 'bomb' ? 20 : 53);
   const gravity = F.gravity * PROPS[type].gravity;
-  addProp(s, type, {
-    x, y, lesson: tutorial ? lessonAt(s).id : null, high: action.high, vx: (targetX - x) / flight, vy: (targetY - y) / flight - gravity * flight / 2,
-    fuse: type === 'bomb' ? (s.blade ? 2.9 : 3.24) : Infinity,
-  });
+  if (type === 'wreath') {
+    addProp(s,type,{x,y:F.floor-PROPS.wreath.radius,vx:-410,grounded:.01});
+  } else {
+    addProp(s, type, {
+      x, y, lesson: tutorial ? lessonAt(s).id : null, high: action.high,
+      vx:(targetX-x)/flight, vy:(targetY-y)/flight-gravity*flight/2,
+      fuse:type === 'bomb' ? (s.blade ? 2.9 : 3.24) : Infinity,
+    });
+  }
   s.boss.release = .23;
   emit(s, 'release', { type, x, y });
 }
 
 function selectPattern(s) {
   const phase = phaseOf(s.boss.hp);
-  const available = PATTERNS.filter(p => p.phase.includes(phase) && p.id !== s.pattern?.data.id);
+  const patterns = s.mumu ? MUMU_PATTERNS : PATTERNS;
+  const available = patterns.filter(p => p.phase.includes(phase) && p.id !== s.pattern?.data.id
+    && !(s.mumu && phase===0 && p.id==='wreath'));
   const seeded = available[Math.floor(s.random() * available.length)];
   const opening = s.clock < B.openingPressureUntil;
-  const tracking = s.time - s.anchoredAt > 4.9 && (!opening || s.pattern?.data.id !== TRACKING.id);
+  const tracking = !s.mumu && s.time - s.anchoredAt > 4.9 && (!opening || s.pattern?.data.id !== TRACKING.id);
   const data = tracking ? TRACKING : seeded;
   s.pattern = { data, start: s.time, index: 0, fakeShown: false, target: null };
-  s.nextPattern = s.time + data.span * (opening ? B.openingCadence : 1);
-  s.boss.goal = clamp(s.boss.x + data.move, 813, 1000);
-  if (data.blade) {
+  const cadence = s.mumu ? Math.max(.76,1.13-s.mumu.windows*.072) : opening ? B.openingCadence : 1;
+  s.nextPattern = s.time + data.span * cadence;
+  if (!s.mumu || phase===2) s.boss.goal = clamp(s.boss.x + data.move, 813, 1000);
+  if (data.blade || (s.mumu && phase===2 && s.patternLog.length%3===2)) {
     // The blade's rails remain fixed. Its hatched impact lane is shared with the bomb.
-    s.blade = { x: 592, width: data.blade.width, at: s.time + data.blade.at, hit: false };
+    s.blade = { x: 592, width: data.blade?.width ?? 130, at: s.time + (data.blade?.at ?? 2.04), hit: false };
   }
   s.patternLog.push(data.id);
   emit(s, 'pattern', { name: data.name, phase });
 }
 
+function breakSilence(s, amount) {
+  const m = s.mumu;
+  if (m.until || !amount) return;
+  const lost = Math.min(m.silence,amount);
+  if (!lost) return;
+  m.silence -= lost;
+  emit(s,'silenceBreak',{ amount:lost,x:s.boss.x,y:F.floor-210 });
+  if (m.silence === 0 && s.lesson.done) openMourning(s);
+}
+
+function openMourning(s) {
+  const m = s.mumu;
+  m.silence = 0;
+  m.windows++;
+  m.until = s.clock+MUMU.mourning[phaseOf(s.boss.hp)];
+  m.offeringAt = s.clock+.38;
+  m.offerings = 0;
+  m.offeringInterval = !s.lesson.done || s.history.some(entry=>['pose','catch'].includes(entry.kind))
+    ? MUMU.offeringInterval : MUMU.sparseInterval;
+  s.pattern = null;
+  s.blade = null;
+  s.boss.goal = s.boss.x;
+  s.boss.tell = null;
+  for (const p of s.props) {
+    if (p.owner!=='boss') continue;
+    if (p.type==='bomb') p.live = false;
+    else p.owner = 'loose';
+  }
+  emit(s,'mournStart',{ x:s.boss.x,y:F.floor-200 });
+}
+
+function mourningStep(s) {
+  const m = s.mumu;
+  if (!m.until) return false;
+  if (s.clock >= m.until) {
+    m.until = 0;
+    m.silence = MUMU.silence;
+    s.nextPattern = s.time+.16;
+    emit(s,'mournEnd');
+    return false;
+  }
+  if (s.clock >= m.offeringAt && m.until - s.clock > .72) {
+    const types = s.lesson.done && phaseOf(s.boss.hp)>0 ? ['knife','wreath','flower'] : ['knife','flower','knife'];
+    const type = types[m.offerings++ % types.length];
+    const x = clamp(s.player.x+44,F.left+35,F.right+45);
+    addProp(s,type,{ x,y:F.floor-163,vx:-20,vy:92,owner:'loose',offer:true });
+    emit(s,'offering',{type,x,y:F.floor-163});
+    m.offeringAt += m.offeringInterval;
+  }
+  return true;
+}
+
 function bossStep(s, dt) {
   const b = s.boss;
-  b.x = approach(b.x, b.goal, dt * (phaseOf(b.hp) === 2 ? 182 : 102));
+  b.x = approach(b.x,b.goal,dt*(s.mumu ? 54 : phaseOf(b.hp) === 2 ? 182 : 102));
   b.hurt = Math.max(0, b.hurt - dt);
   b.release = Math.max(0, b.release - dt);
   b.tell = null;
   if (!s.lesson.done) {
     lessonStep(s);
     const phase = lessonAt(s);
+    if (s.mumu) {
+      if (mourningStep(s) || !phase?.times) return;
+      const elapsed = s.time - s.lesson.since;
+      const release = phase.times[s.lesson.thrown || 0];
+      if (elapsed >= release) {
+        throwAt(s,phase,true);
+        s.lesson.thrown = (s.lesson.thrown || 0) + 1;
+      } else if (elapsed > release-.42) {
+        b.tell = {type:phase.type,progress:1-(release-elapsed)/.42};
+      }
+      return;
+    }
     if (phase?.type && !s.lesson.thrown) {
       const elapsed = s.time - s.lesson.since;
       if (elapsed >= phase.tell + .5) {
@@ -242,6 +333,7 @@ function bossStep(s, dt) {
     }
     return;
   }
+  if (s.mumu && mourningStep(s)) return;
   if (s.time >= s.nextPattern) selectPattern(s);
   const p = s.pattern;
   if (!p) return;
@@ -258,7 +350,7 @@ function bossStep(s, dt) {
       p.target = null;
       p.index++;
     } else if (left < .57) {
-      b.tell = { type: action.type, high: action.high, progress: 1 - left / .57 };
+      b.tell = { type: action.type, crowd:action.crowd, high: action.high, progress: 1 - left / .57 };
     }
   }
 }
@@ -318,9 +410,14 @@ export function kickCandidate(s) {
 
 function returnProp(s, p, input, source) {
   const velocity = launchVector(s, p, input);
+  if (p.type==='wreath') {
+    velocity.vx = Math.sign(velocity.vx || s.boss.x-p.x)*710;
+    velocity.vy = 0;
+  }
   p.vx = velocity.vx;
   p.vy = velocity.vy;
   p.owner = 'riva';
+  if (p.type==='wreath') p.y = foot(p);
   p.source = source;
   p.roll = aimMode(s, input) === 'roll';
   p.grounded = 0;
@@ -349,10 +446,12 @@ function hurtPlayer(s, amount, type) {
 }
 
 function hitBoss(s, amount, type, source, precise = false) {
-  const guardScale = source === 'kick' || source === 'chain' ? B.guardReduction[s.boss.guard] : 1;
-  amount *= guardScale;
-  if (source !== 'encore' && source !== 'rig') amount *= precise || source === 'throw' ? B.preciseDamage : B.regularDamage;
-  if (source === 'kick') {
+  const exposed = s.mumu && mournRemaining(s)>0;
+  const guardScale = s.mumu ? (exposed ? MUMU.exposed : MUMU.shield)
+    : source === 'kick' || source === 'chain' ? B.guardReduction[s.boss.guard] : 1;
+  if (!s.mumu || source!=='encore') amount *= guardScale;
+  if (source !== 'encore' && source !== 'rig') amount *= precise || source === 'throw' ? B.preciseDamage : s.mumu ? MUMU.regularDamage : B.regularDamage;
+  if (!s.mumu && source === 'kick') {
     const previous = s.boss.guard;
     s.boss.guard = Math.min(GUARD_LIMIT, previous + 1);
     s.boss.guardUntil = s.clock + B.guardWait;
@@ -363,12 +462,18 @@ function hitBoss(s, amount, type, source, precise = false) {
       emit(s,'guardHelp', { first: s.stats.guardActivations === 1 });
     }
   }
+  if (s.mumu) {
+    if (!s.lesson.done) amount *= .68;
+    s.mumu[exposed ? 'exposedDamage' : 'shieldedDamage'] += Math.min(s.boss.hp,amount);
+    passLesson(s,exposed ? 'mourning' : 'shield');
+    if (type==='wreath' && !exposed) breakSilence(s,MUMU.wreathBreak);
+  }
   s.boss.hp = Math.max(0, s.boss.hp - amount);
   s.boss.hurt = .37;
   if (source !== 'encore' && source !== 'rig') {
-    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140, { guardScale });
+    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140, { guardScale, mumu:Boolean(s.mumu), exposed:Boolean(exposed) });
   }
-  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount, guardScale });
+  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount, guardScale, mumu:Boolean(s.mumu), exposed:Boolean(exposed) });
 }
 
 function actions(s, input, dt) {
@@ -385,7 +490,8 @@ function actions(s, input, dt) {
     p.invincible = 2;
     p.hurt = 0;
     reward(s, 'encore');
-    hitBoss(s, B.encoreDamage, 'encore', 'encore');
+    if (!s.mumu || mournRemaining(s)>0) hitBoss(s,s.mumu ? MUMU.encoreOpen : B.encoreDamage,'encore','encore');
+    else breakSilence(s,MUMU.encoreShield);
   }
   const move = clamp(input.move ?? 0, -1, 1);
   if (move && p.dash === 0) p.face = move;
@@ -429,7 +535,7 @@ function actions(s, input, dt) {
     }
   }
   if (queuedKick && p.kickQueue === 0 && !p.kick && !p.hurt && !p.posing) {
-    p.kick = B.whiffRecovery;
+    p.kick = s.mumu ? MUMU.whiffRecovery : B.whiffRecovery;
   }
   if (p.catchQueue > 0 && !p.posing && !p.hurt && !p.dash) {
     if (p.holding) {
@@ -513,7 +619,7 @@ function floorBounce(s, p, def, dt) {
   p.grounded += dt;
   p.vy = 0;
   if (p.owner !== 'riva' && p.type === 'knife') p.vx = 0;
-  else p.vx *= Math.exp(-dt * (p.type === 'bomb' ? 1.15 : p.owner === 'riva' ? .95 : 4.5));
+  else p.vx *= Math.exp(-dt * (p.type === 'wreath' ? .31 : p.type === 'bomb' ? 1.15 : p.owner === 'riva' ? .95 : 4.5));
   if (p.type !== 'bomb' && p.grounded > def.life) p.live = false;
 }
 
@@ -527,8 +633,16 @@ function propStep(s, dt) {
     p.vy += heightOf(p) * dt;
     p.x += (p.vx + (p.type === 'flower' && p.owner !== 'riva' && !p.grounded ? Math.sin(p.age * 10) * 36 : 0)) * dt;
     p.y += p.vy * dt;
-    if (!p.grounded) p.angle += def.spin * dt * (p.vx < 0 ? -1 : 1);
+    if (p.type==='wreath') p.angle += p.vx/PROPS.wreath.radius*dt;
+    else if (!p.grounded) p.angle += def.spin * dt * (p.vx < 0 ? -1 : 1);
     floorBounce(s, p, def, dt);
+    if (p.type==='wreath' && p.grounded && Math.abs(p.vx)>95) {
+      p.rollTick = (p.rollTick ?? 0)-dt;
+      if (p.rollTick<=0) {
+        p.rollTick = .32-clamp(Math.abs(p.vx)/710,0,1)*.18;
+        emit(s,'wreathRoll',{x:p.x,y:p.y,type:p.type});
+      }
+    }
     if (s.blade && !s.blade.hit && p.type === 'bomb' && p.owner === 'riva' && p.grounded
         && Math.abs(p.x - s.blade.x) < s.blade.width / 2 - 8) {
       p.vx *= Math.exp(-dt * 32);
@@ -540,6 +654,12 @@ function propStep(s, dt) {
       if (p.fuseTick <= 0 && p.fuse < 1.42) {
         p.fuseTick = .075 + p.fuse * .22;
         emit(s, 'fuse', { x: p.x, y: p.y, type: 'bomb' });
+      }
+    }
+    if (p.type==='wreath' && p.owner==='boss' && Math.abs(p.x-center.x)<29 && p.y>F.floor-45) {
+      if (!s.player.invincible) {
+        hurtPlayer(s,def.hurt,'wreath');
+        p.live = false;
       }
     }
     const target = p.high ? { x: center.x, y: F.floor - 137 } : center;
@@ -575,6 +695,10 @@ function propStep(s, dt) {
       q.grace = .11;
       q.vx = p.vx * .85;
       q.vy = p.vy * .58 - 155;
+      if (q.type==='wreath') {
+        q.y = foot(q);
+        q.vy = 0;
+      }
       p.vx *= .37;
       p.vy -= 95;
       reward(s, 'chain', q.type, q.x, q.y);
@@ -589,6 +713,7 @@ function updateRequest(s) {
   if (s.request && !s.request.done) emit(s,'requestMiss',{ label:s.request.label });
   s.requestIndex = (s.requestIndex + 1) % REQUESTS.length;
   s.request = { ...REQUESTS[s.requestIndex], done: false, until: s.nextRequest + 15 };
+  if (s.mumu && s.request.id==='throw') s.request.label = 'キャッチ投げをムムへ';
   s.nextRequest += 15;
   emit(s, 'requestNew', { label: s.request.label });
 }
@@ -621,7 +746,7 @@ export function advance(s, input = {}, dt = STEP) {
   const poseRetry = lessonAt(s)?.id === 'pose' && s.lesson.retry;
   if (s.time > 6 && s.hype < 100 && !poseRetry) {
     const floor = protectedOpening(s) ? Math.min(s.hype,B.protectionFloor) : 0;
-    s.hype = Math.max(floor, s.hype - F.decay * dt);
+    s.hype = Math.max(floor, s.hype - (s.mumu ? MUMU.decay : F.decay) * dt);
   }
   s.history = s.history.filter(entry => s.time - entry.at < 12);
   s.variety = clamp(new Set(s.history.map(entry => entry.kind)).size - 1, 0, 5);

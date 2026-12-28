@@ -42,7 +42,7 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
     page.on('pageerror',e=>errors.push(String(e)));
     page.on('response',r=>{ if(r.status()>=400 && !r.url().endsWith('favicon.ico')) errors.push(r.status()+' '+r.url()); });
     await page.goto(url);
-    await wait(page,()=>window.encoreBench && performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.webp')).length===3);
+    await wait(page,()=>window.encoreBench && performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.webp')).length>=3);
     return [context,page];
   };
   const protocol={browser:browser.version()};

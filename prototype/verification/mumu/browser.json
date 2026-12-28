@@ -1,0 +1,20 @@
+{
+  "browser": "159.0.8154.113",
+  "tutorial": {
+    "delivery": true,
+    "windows": 1,
+    "silence": 0,
+    "hit": [
+      0.35,
+      1.5
+    ]
+  },
+  "noInput": {
+    "seconds": 14.92,
+    "hp": 100,
+    "firstPattern": "vigil"
+  },
+  "mobileWidth": 390,
+  "chikaStarted": true,
+  "errors": []
+}

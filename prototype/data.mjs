@@ -15,6 +15,7 @@ export const BALANCE = Object.freeze({
 export const PROPS = Object.freeze({
   knife: { radius: 13, gravity: .35, damage: 5.6, hurt: 12, color: '#f7eddd', spin: 18, life: 2.5, stop: .055, shake: 4 },
   flower: { radius: 18, gravity: .50, damage: 3.6, hurt: 0, color: '#ef70b4', spin: 3, life: 2.3, stop: .037, shake: 2 },
+  wreath: { radius: 25, gravity: .8, damage: 13.75, hurt: 8, color: '#d4f389', spin: 7, life: 9, stop: .058, shake: 4 },
   bomb: { radius: 20, gravity: 1.15, damage: 8.5, hurt: 19, color: '#ffb060', spin: 7, life: 4.2, stop: .078, shake: 7 },
 });
 const toss = (at, type, lead = 0, flight = .66) => ({ at, type, lead, flight });
