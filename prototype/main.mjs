@@ -1,3 +1,4 @@
+import { VOX, outageRemaining } from './vox.mjs';
 import { MUMU, mournRemaining } from './mumu.mjs';
 import { FIELD as F } from './data.mjs';
 import { advance, createRun, isGuarding, lessonAt, playtestLog, poseCharge, inLight, protectedOpening, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
@@ -33,6 +34,7 @@ const touchModes = { lob:'山なり', roll:'転がす', crowd:'客席' };
 let kickSwipe = null;
 let notice = null;
 let requestFeedback = null;
+let voxCancelUntil = 0;
 let attack = '';
 let attackUntil = 0;
 let previous = performance.now();
@@ -46,7 +48,7 @@ const telemetry = params.has('bench') ? {
 if (telemetry) window.encoreBench = telemetry;
 const actionKeys = { z:'kick',j:'kick',x:'catch',k:'catch',shift:'dash',' ':'encore' };
 const heldKeys = new Set(['arrowleft','arrowright','arrowup','arrowdown','a','d','c','l']);
-const bossName = () => s.mumu ? MUMU.name : 'チカ';
+const bossName = () => s.vox ? VOX.name : s.mumu ? MUMU.name : 'チカ';
 const phaseNames = ['I　狙い撃ち','II　二連投・落刃','III　移動連投'];
 const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore','heat-protection','hud','guide','pose-hold','pose-key','prompt-text'].map(id => [id,$(id)]));
 const requestLabel = displays.request.querySelector('strong');
@@ -95,6 +97,7 @@ function start(seed, encounter = s.encounter) {
   attackUntil = 0;
   notice = null;
   requestFeedback = null;
+  voxCancelUntil = 0;
   accumulator = 0;
   view.reset();
   resetInputs();
@@ -239,6 +242,7 @@ $('copy-log').onclick = async () => {
 };
 $('start').onclick = () => start(s.seed,'chika');
 $('start-mumu').onclick = () => start(s.seed,'mumu');
+if ($('start-vox')) $('start-vox').onclick = () => start(s.seed,'vox');
 for (const button of document.querySelectorAll('[data-title]')) {
   button.onclick = () => {
     sound.pause();
@@ -264,9 +268,34 @@ function readInput() {
   return {
     move:Number(right)-Number(left), up:keys.has('arrowup'), down:keys.has('arrowdown'), aim,
     pose:keys.has('c') || keys.has('l') || held.includes('pose'),
-    pointer:pointerOver ? pointer : null, active:status === 'playing', intro:status === 'intro',
+    pointer:pointerOver ? pointer : null, active:status === 'playing', intro:status === 'intro', hasVox:Boolean($('start-vox')),
   };
 }
+function syncVoxCard(live) {
+  const card=$('vox-order');
+  if (!card) return;
+  const v=s.vox;
+  const c=v?.command;
+  const cancelled=live && v && s.clock<voxCancelUntil;
+  const shown=live && v && (cancelled || c && (!c.outcome || s.clock<c.revealUntil));
+  card.hidden=!shown;
+  if (!shown) return;
+  card.dataset.signal=cancelled ? 'silenced' : c.outcome ? 'resolved' : c.truth ? 'audience' : 'solo';
+  setText($('vox-cue'),cancelled ? '放送を遮断' : c.outcome ? '判定結果' : 'ヴォックスの指示');
+  setText($('vox-order-label'),cancelled ? '次の指示は中止' : c.label);
+  setText($('vox-clock'),cancelled || c.outcome ? '' : Math.max(0,Math.ceil(c.ends-s.clock))+'秒');
+  let message='';
+  if (cancelled) message='マイクの返球が効いた';
+  else if (!c.outcome) message=c.truth ? '「さあ、お客様と一緒に！」' : c.rushed ? '「い、今すぐだっ！」' : '「今すぐだ！ 聞こえてるか？」';
+  else if (c.outcome==='miss') message=(c.truth?'本物':'罠')+'を見送り ／ 支持↑';
+  else if (c.outcome==='follow') message=c.truth ? '本物に従った ／ 熱狂↑・余裕↓' : '罠に従った ／ ヴォックスの支持↑';
+  else {
+    const backed=v.decisions.at(-1)?.backed;
+    message=c.truth ? '本物に逆らった ／ 逆転・熱狂↓・支持↓' : backed ? '罠に逆らった！ 逆転！ ／ 観客が後押し！' : '罠に逆らった！ 逆転！ ／ 支持↓・余裕↓';
+  }
+  setText($('vox-result'),message);
+}
+
 function syncHud() {
   const live = status === 'playing';
   setText(displays.hype, Math.floor(s.hype+1e-8) + '%');
@@ -278,21 +307,29 @@ function syncHud() {
   setText(displays.clock,Math.max(0,F.duration - s.clock).toFixed(1));
   displays.clock.parentElement.classList.toggle('danger',F.duration - s.clock < 12);
   const lesson = live ? lessonAt(s) : null;
+  const outage=live ? outageRemaining(s) : 0;
+  const voxPose=live && s.vox?.posing;
   const mourning = live ? mournRemaining(s) : 0;
   const mumuPhase = ['I　花と刃','II　花輪と爆弾','III　棺と落刃'];
-  displays.phase.hidden = Boolean(lesson) && !s.mumu;
-  setText(displays.phase,s.mumu ? (mourning ? '黙祷　返球150%' : mumuPhase[phaseOf(s.boss.hp)]) : isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
+  displays.phase.hidden = Boolean(lesson) && !s.mumu && !s.vox;
+  setText(displays.phase,s.vox ? (outage ? '放送事故　返球150%' : voxPose ? '司会のポーズ　返球150%'
+    : ['I　交差連投','II　罠と移動照明','III　独占スポットライト'][phaseOf(s.boss.hp)]) : s.mumu ? (mourning ? '黙祷　返球150%' : mumuPhase[phaseOf(s.boss.hp)]) : isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
   displays['heat-protection'].hidden = !live || !protectedOpening(s);
   setText(displays.seed,'SEED ' + s.seed);
-  displays.guide.hidden = status !== 'pause' && !lesson;
+  displays.guide.hidden = status !== 'pause' && status !== 'intro' && !lesson;
+  displays.seed.hidden=status==='intro';
+  syncVoxCard(live);
 
   const validWarning = s.mumu || notice?.tone !== 'warning' || s.boss.guard >= 3;
   const hint = live && !lesson && notice && s.clock < notice.until && validWarning ? notice : null;
   const poseLesson = lesson?.id === 'pose';
-  displays.prompt.hidden = !lesson && !hint && !mourning;
-  displays.prompt.dataset.tone = mourning ? 'mourning' : hint?.tone ?? (s.lesson.retry ? 'retry' : '');
+  displays.prompt.hidden = !lesson && !hint && !mourning && !outage && !voxPose;
+  displays.prompt.dataset.tone = (mourning || outage || voxPose) ? 'mourning' : hint?.tone ?? (s.lesson.retry ? 'retry' : '');
   displays['pose-hold'].hidden = !poseLesson;
-  if (mourning) {
+  if (outage || voxPose) {
+    const timer=outage ? '　' + (Math.ceil(outage*10)/10).toFixed(1) + '秒' : '';
+    setText(displays['prompt-text'],outage ? '放送事故・今だ！'+timer+'　返球150%' : '司会のポーズ中　光の中で魅せろ！');
+  } else if (mourning) {
     const seconds = (Math.ceil(mourning*10)/10).toFixed(1);
     const instruction = lesson ? (coarse.matches ? 'キックを→で返す' : '小道具をムムへ返す') : '返球150%';
     setText(displays['prompt-text'],'黙祷中・今だ！　' + seconds + '秒　' + instruction);
@@ -315,7 +352,7 @@ function syncHud() {
     setText(requestTimer,feedback ? (feedback.done ? '✓ 達成' : '✕ 未達成') : Math.max(0,Math.ceil(s.request.until-s.time)) + 's');
     displays.request.dataset.outcome = feedback ? (feedback.done ? 'done' : 'missed') : '';
   }
-  displays.attack.hidden = !live || Boolean(lesson || hint || feedback || mourning) || !attack || s.time > attackUntil;
+  displays.attack.hidden = !live || Boolean(lesson || hint || feedback || mourning || outage || (s.vox?.command && !s.vox.command.outcome)) || !attack || s.time > attackUntil;
   if (attack) setText(displays.attack,attack);
   displays.ready.hidden = !live || s.hype < 100 || coarse.matches;
   displays['touch-encore'].hidden = !live || !coarse.matches || s.hype < 100;
@@ -335,6 +372,7 @@ function frame(now) {
       accumulator -= STEP;
     }
     for (const event of takeEvents(s)) {
+      if (event.kind === 'voxCancel') voxCancelUntil=s.clock+2.5;
       if (event.kind === 'mournEnd') {
         const label = '盾が戻った　配達・ポーズで静寂を崩せ';
         notice = {label,touch:label,tone:'warning',until:s.clock+2.3};
@@ -358,7 +396,7 @@ function frame(now) {
       sound.effect(event);
       if (telemetry) telemetry.events.push({ ...event, at:s.time });
     }
-    sound.update(s.hype,mournRemaining(s)>0);
+    sound.update(s.hype,mournRemaining(s)>0 || outageRemaining(s)>0);
     if (s.result) end();
   }
   syncHud();

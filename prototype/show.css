@@ -149,3 +149,30 @@ body[data-encounter=mumu] .boss .track div{background:#dcb0fa}
 body[data-encounter=mumu] .boss .meter-title strong,body[data-encounter=mumu] .boss .small{color:#e7c1ff}
 .prompt[data-tone=mourning]{background:#251c38f5;border-color:#ffe7a7;color:#fff1be}
 @media(max-width:670px){.battle-picker button{padding:.55em .65em}.intro-riva{bottom:9%;max-height:42%}}
+
+.battle-picker #start-vox{background:#ffb39c;box-shadow:4px 4px #ae4f6e}
+#vox-order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;
+  max-width:min(92%,390px);background:#211422f4;border:2px solid #9e7789;padding:.5em .8em;
+  box-shadow:3px 4px #190d1b;font-size:clamp(12px,1.5cqw,16px)}
+#vox-order #vox-cue,#vox-order #vox-result{grid-column:1/-1;font-size:.82em}
+#vox-order #vox-cue{color:#fbd0c1}
+#vox-order #vox-clock{align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#vox-order[data-signal=audience]{border-color:#e9fb9f;box-shadow:0 0 14px #efff8e65,3px 4px #190d1b}
+#vox-order[data-signal=solo]{border-style:dashed}
+#vox-order[data-signal=resolved] #vox-result,#vox-order[data-signal=silenced] #vox-result{color:#fff1ae}
+body[data-encounter=vox] .boss .track div{background:#ffb29e}
+.guide{flex-shrink:0;min-width:0}
+.guide-bottom{flex-wrap:wrap}
+.guide-bottom .mouse-guide,.guide-bottom .touch-guide{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:670px){
+  #vox-order{font-size:11px;gap:1px 8px;padding:.38em .6em}
+  .battle-picker{gap:6px}
+  .battle-picker button{font-size:11px;line-height:1.25}
+  .guide-bottom .touch-guide{max-width:none}
+}
+@media (max-height:600px) and (pointer:fine){
+  .stage{min-height:285px;height:max(285px,calc(100dvh - 215px))}
+}
+@media (pointer:fine){
+  .theatre:has(#guide:not([hidden])) .stage{height:min(57.14cqw,max(257px,calc(100dvh - 235px)));min-height:257px}
+}

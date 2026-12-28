@@ -1,3 +1,4 @@
+import { VOX, VOX_COMMANDS, VOX_LESSON, VOX_PATTERNS, outageRemaining, voxVulnerable } from './vox.mjs';
 import { MUMU, MUMU_LESSON, MUMU_PATTERNS, mournRemaining } from './mumu.mjs';
 import { FIELD as F, BALANCE as B, PROPS, PATTERNS, TRACKING, LESSON, POSE_SECONDS, REQUESTS, REWARDS } from './data.mjs';
 
@@ -24,7 +25,9 @@ export function playtestLog(s) {
   return {
     seed: s.seed, result: s.result, seconds: round(s.clock), remainingSeconds: round(F.duration - s.clock),
     heat: round(s.hype), score: s.score,
-    ...(s.mumu ? { encounter:'mumu', mumuRemainingPercent:round(s.boss.hp),
+    ...(s.vox ? { encounter:'vox', voxRemainingPercent:round(s.boss.hp), support:round(s.vox.support),
+      instructions:s.vox.decisions, reversalDamage:round(s.vox.opposingDamage), trapReversalDamage:round(s.vox.trapReversalDamage), outages:s.vox.outlets } :
+      s.mumu ? { encounter:'mumu', mumuRemainingPercent:round(s.boss.hp),
       mourning:{ windows:s.mumu.windows, exposedDamage:round(s.mumu.exposedDamage),
         shieldedDamage:round(s.mumu.shieldedDamage) } } : { chikaRemainingPercent:round(s.boss.hp) }),
     rank: rankOf(s), bonuses: s.bonuses,
@@ -66,7 +69,10 @@ export function seedRandom(seed) {
 
 export function createRun(seed = 1, boss = 'chika') {
   return {
-    seed, encounter: boss === 'mumu' ? 'mumu' : 'chika',
+    seed, encounter: ['mumu','vox'].includes(boss) ? boss : 'chika',
+    vox: boss === 'vox' ? { support:VOX.initialSupport, outageUntil:0, posing:false,
+      next:VOX.openedAt, command:null, decisions:[], cancelNext:false, nextMic:VOX.micFirst,
+      audienceTrust:0, issuedCount:0, lastType:null, truthBag:[], lastLesson:-1, opposingDamage:0, trapReversalDamage:0, outlets:0 } : null,
     mumu: boss === 'mumu' ? { silence:MUMU.silence, until:0, windows:0, offeringAt:0,
       offerings:0, exposedDamage:0, shieldedDamage:0 } : null,
     random: seedRandom(seed), time: 0, clock: 0, hype: B.startingHeat, score: 0, bonuses: { win: 0, time: 0, heat: 0 }, variety: 0,
@@ -92,6 +98,13 @@ export function takeEvents(s) {
 
 export function spotlights(s) {
   const t = s.time;
+  if (s.vox && s.lesson.done) {
+    const phase = phaseOf(s.boss.hp);
+    if (phase===0) return [{x:376,radius:132},{x:624+s.vox.support*.54,radius:83}];
+    if (s.vox.posing) return [{x:645,radius:121},{x:s.boss.x-12,radius:103}];
+    return [{x:329+Math.sin(t*.39)*104+s.vox.support*.79,radius:111},
+      {x:648+Math.sin(t*.25)*61+s.vox.support*1.19,radius:94}];
+  }
   if (!s.lesson.done) return [{ x: 355 + 30 * Math.sin(t * .54), radius: 109 }];
   return [
     { x: 342 + 157 * Math.sin((t - s.lesson.since) * .28), radius: 91 },
@@ -99,7 +112,7 @@ export function spotlights(s) {
   ];
 }
 export const inLight = s => spotlights(s).some(light => Math.abs(light.x - s.player.x) < light.radius);
-const lessonsFor = s => s.mumu ? MUMU_LESSON : LESSON;
+const lessonsFor = s => s.vox ? VOX_LESSON : s.mumu ? MUMU_LESSON : LESSON;
 export const lessonAt = s => s.lesson.done ? null : lessonsFor(s)[s.lesson.index];
 export const poseCharge = s => clamp(s.player.pose / POSE_SECONDS,0,1);
 export const protectedOpening = s => s.clock < B.protectionSeconds || !s.lesson.done;
@@ -119,6 +132,7 @@ function lessonStep(s) {
       seconds: Number(elapsed.toFixed(2)),
       successAfterSeconds: passed ? Number((lesson.passedAt-lesson.startedAt).toFixed(2)) : null,
     });
+    if (s.vox && s.vox.command && !s.vox.command.outcome) decideVox(s,'miss');
     lesson.index++;
     if (lesson.index === lessonsFor(s).length) {
       lesson.done = true;
@@ -127,7 +141,7 @@ function lessonStep(s) {
       s.nextRequest = s.time + 3;
       s.anchor = s.player.x;
       s.anchoredAt = s.time;
-      emit(s, 'lessonEnd', { poseSkipped: !s.mumu && !passed });
+      emit(s, 'lessonEnd', { poseSkipped: !s.vox && !s.mumu && !passed });
     }
     if (s.mumu && lessonAt(s)?.id === 'delivery') {
       breakSilence(s,Math.max(0,s.mumu.silence-2));
@@ -186,7 +200,8 @@ export function reward(s, kind, type, x = s.player.x, y = F.floor - 82, details 
     if (kind === 'delivery' && type === 'flower') passLesson(s,'delivery');
     if (relief) breakSilence(s,factor > .38 && (kind!=='delivery' || type==='flower') ? relief : 1);
   }
-  if (!s.mumu && B.guardRelief[kind] && factor > .38) {
+  if (s.vox) reactToVox(s,kind,type,details);
+  if (!s.vox && !s.mumu && B.guardRelief[kind] && factor > .38) {
     s.boss.guard = Math.max(0, s.boss.guard - B.guardRelief[kind]);
   }
   if (factor < .4 && s.time - (s.lastStyle.bored ?? -4) > 3) {
@@ -210,7 +225,7 @@ export function addProp(s, type, options = {}) {
 function throwAt(s, action, tutorial = false) {
   const type = action.type;
   const x = action.crowd ? 64 : s.boss.x - 42;
-  const y = action.crowd ? F.floor - 70 : F.floor - 149;
+  const y = action.crowd ? F.floor - (s.vox && type==='knife' ? 140 : 70) : F.floor - 149;
   const targetX = tutorial ? clamp(s.player.x, 125, 730) : clamp(action.target, 125, 810);
   const flight = action.flight;
   const targetY = F.floor - (action.high ? 151 : type === 'bomb' ? 20 : 53);
@@ -230,17 +245,17 @@ function throwAt(s, action, tutorial = false) {
 
 function selectPattern(s) {
   const phase = phaseOf(s.boss.hp);
-  const patterns = s.mumu ? MUMU_PATTERNS : PATTERNS;
+  const patterns = s.vox ? VOX_PATTERNS : s.mumu ? MUMU_PATTERNS : PATTERNS;
   const available = patterns.filter(p => p.phase.includes(phase) && p.id !== s.pattern?.data.id
     && !(s.mumu && phase===0 && p.id==='wreath'));
   const seeded = available[Math.floor(s.random() * available.length)];
   const opening = s.clock < B.openingPressureUntil;
-  const tracking = !s.mumu && s.time - s.anchoredAt > 4.9 && (!opening || s.pattern?.data.id !== TRACKING.id);
+  const tracking = !s.vox && !s.mumu && s.time - s.anchoredAt > 4.9 && (!opening || s.pattern?.data.id !== TRACKING.id);
   const data = tracking ? TRACKING : seeded;
   s.pattern = { data, start: s.time, index: 0, fakeShown: false, target: null };
-  const cadence = s.mumu ? Math.max(.76,1.13-s.mumu.windows*.072) : opening ? B.openingCadence : 1;
+  const cadence = s.vox ? 1.3-s.vox.support*.0041 : s.mumu ? Math.max(.76,1.13-s.mumu.windows*.072) : opening ? B.openingCadence : 1;
   s.nextPattern = s.time + data.span * cadence;
-  if (!s.mumu || phase===2) s.boss.goal = clamp(s.boss.x + data.move, 813, 1000);
+  if ((!s.vox && !s.mumu) || phase===2 || (s.vox && phase===1)) s.boss.goal = clamp(s.boss.x + data.move, 813, 1000);
   if (data.blade || (s.mumu && phase===2 && s.patternLog.length%3===2)) {
     // The blade's rails remain fixed. Its hatched impact lane is shared with the bomb.
     s.blade = { x: 592, width: data.blade?.width ?? 130, at: s.time + (data.blade?.at ?? 2.04), hit: false };
@@ -301,6 +316,151 @@ function mourningStep(s) {
   return true;
 }
 
+function support(s, points) {
+  const v=s.vox;
+  if (outageRemaining(s)) return;
+  v.support=clamp(v.support+points,0,100);
+  if (v.support>0) return;
+  v.outageUntil=s.clock+VOX.blackout;
+  v.outlets++;
+  v.posing=false;
+  s.pattern=null;
+  s.blade=null;
+  s.boss.tell=null;
+  s.boss.goal=s.boss.x;
+  for (const p of s.props) {
+    if (p.owner==='boss' && p.type==='bomb') p.live=false;
+    else if (p.owner==='boss') p.owner='loose';
+  }
+  emit(s,'voxOutage',{x:s.boss.x,y:F.floor-235});
+}
+
+function voxHeat(s, change) {
+  if (change>0) s.hype=Math.min(100,s.hype+heatGain(s,change));
+  else s.hype=Math.max((protectedOpening(s) || s.clock<33) ? Math.min(s.hype,B.protectionFloor) : 0,
+    s.hype+change*(s.clock<33 ? .58 : 1));
+}
+
+function decideVox(s, action) {
+  const v=s.vox;
+  const c=v.command;
+  if (!c || c.outcome) return;
+  const reverse=action==='reverse';
+  const real=c.truth;
+  c.outcome=action;
+  c.revealUntil=s.clock+2.2;
+  const backed=!real && reverse && v.audienceTrust>0;
+  if (backed) v.audienceTrust--;
+  const damage=reverse ? (real ? VOX.reverseRealDamage : !s.lesson.done ? VOX.lessonReverse
+    : backed ? VOX.reverseDamage : v.trueFollows>0 ? VOX.trustedReverse : VOX.unsupportedReverse)
+    : action==='follow' && real ? VOX.genuineDamage : 0;
+  const dealt=Math.min(s.boss.hp,damage*(s.lesson.done ? 1 : .55));
+  s.boss.hp-=dealt;
+  if (reverse) {
+    v.opposingDamage+=dealt;
+    if (!real) v.trapReversalDamage+=dealt;
+  }
+  if (action==='follow') {
+    voxHeat(s,real ? VOX.genuineHeat : VOX.falseHeat);
+    support(s,real ? -9 : VOX.falseFollowSupport);
+    if (real) {
+      if (s.lesson.done) {
+        v.trueFollows=(v.trueFollows??0)+1;
+        v.audienceTrust=Math.min(2,v.audienceTrust+1);
+      }
+      passLesson(s,'follow');
+    }
+  } else if (reverse) {
+    voxHeat(s,real ? -VOX.reversePenalty : 10);
+    support(s,real ? -VOX.realReverseSupport : -VOX.reverseSupport);
+    if (!real) passLesson(s,'reverse');
+  } else if (action==='miss') support(s,VOX.missSupport);
+  if (dealt) s.boss.hurt=.37;
+  v.decisions.push({id:c.id,truth:real,action,damage:Number(dealt.toFixed(2)),backed,at:Number(s.clock.toFixed(2))});
+  emit(s,'voxDecision',{id:c.id,truth:real,action,damage:dealt,backed,x:s.boss.x,y:F.floor-210});
+}
+
+function reactToVox(s, kind, type, details) {
+  const c=s.vox.command;
+  const action=(kind==='hit' || kind==='throw') ? 'hit' : kind==='delivery' && type==='flower' ? 'flower' : kind;
+  const intentional=kind==='pose' || details.order===c?.issued;
+  if (c && !c.outcome && s.clock>=c.readyAt && intentional && VOX_COMMANDS.some(def=>def.id===action)) {
+    decideVox(s,action===c.id?'follow':'reverse');
+  }
+  if (kind==='delivery' && type==='mic') {
+    voxHeat(s,VOX.micHeat);
+    emit(s,'voxAudienceMic',{x:F.crowdGate+85,y:F.floor-95});
+  }
+}
+
+function issueVox(s, id, truth, duration=VOX.instructionSeconds) {
+  const v=s.vox;
+  const def=VOX_COMMANDS.find(command=>command.id===id);
+  v.lastType=id;
+  v.command={...def,truth,ends:s.clock+duration,issued:s.clock,outcome:null,
+    rushed:!truth && v.support<35,readyAt:s.clock+.42,offerAt:s.clock+1.1, offered:false};
+  emit(s,'voxOrder',{truth,rushed:v.command.rushed,x:s.boss.x,y:F.floor-240});
+}
+
+function nextVoxTruth(s, phase) {
+  const v=s.vox;
+  if (!v.truthBag.length) {
+    const bag=phase===0 ? [true,true,false] : [true,false];
+    while (bag.length) v.truthBag.push(...bag.splice(Math.floor(s.random()*bag.length),1));
+  }
+  return v.truthBag.shift();
+}
+
+function voxSignals(s) {
+  const v=s.vox;
+  if (v.command && !v.command.outcome && s.clock>=v.command.ends) decideVox(s,'miss');
+  if (!s.lesson.done) {
+    if (v.lastLesson!==s.lesson.index) {
+      v.lastLesson=s.lesson.index;
+      const lesson=lessonAt(s);
+      issueVox(s,lesson.command,lesson.truth,lesson.duration);
+    }
+    return;
+  }
+  if (s.clock>=v.next) {
+    const phase=phaseOf(s.boss.hp);
+    if (v.command && !v.command.outcome) decideVox(s,'miss');
+    v.next=s.clock+VOX.interval[phase];
+    if (v.cancelNext) {
+      v.cancelNext=false;
+      if (v.command) v.command.revealUntil=s.clock;
+      v.decisions.push({id:'mic',truth:null,action:'cancel',damage:0,at:Number(s.clock.toFixed(2))});
+      emit(s,'voxCancel');
+    } else {
+      const first=v.issuedCount++===0;
+      const available=VOX_COMMANDS.filter(c=>c.id!==v.lastType);
+      const command=first ? VOX_COMMANDS[1] : available[Math.floor(s.random()*available.length)];
+      issueVox(s,command.id,first || nextVoxTruth(s,phase));
+    }
+  }
+  const c=v.command;
+  if (c && !c.outcome && !c.offered && s.clock>=c.offerAt) {
+    c.offered=true;
+    if (c.id==='flower' || c.id==='chain' || c.id==='hit' || c.id==='pose') {
+      const x=clamp(s.player.x+72,F.left+45,F.right+58);
+      const type=c.id==='hit'?'knife':'flower';
+      addProp(s,type,{x,y:F.floor-118,vx:-42,vy:31,owner:'loose'});
+      if (c.id==='hit') addProp(s,'flower',{x:x-17,y:F.floor-172,vx:18,vy:70,owner:'loose'});
+      if (c.id==='chain') addProp(s,'knife',{x:x+139,y:F.floor-98,vx:-181,vy:-27,owner:'loose'});
+    }
+  }
+  if (s.clock>=v.nextMic && !outageRemaining(s)) {
+    const x=s.boss.x-55;
+    const y=F.floor-191;
+    const target=clamp(s.player.x+24,F.left+42,F.right+45);
+    const flight=VOX.micFlight;
+    const velocity=ballistic({x,y,type:'mic'},{x:target,y:F.floor-59},flight);
+    addProp(s,'mic',{x,y,...velocity,owner:'loose'});
+    emit(s,'voxMic',{x,y,type:'mic'});
+    v.nextMic=s.clock+VOX.micInterval;
+  }
+}
+
 function bossStep(s, dt) {
   const b = s.boss;
   b.x = approach(b.x,b.goal,dt*(s.mumu ? 54 : phaseOf(b.hp) === 2 ? 182 : 102));
@@ -310,8 +470,9 @@ function bossStep(s, dt) {
   if (!s.lesson.done) {
     lessonStep(s);
     const phase = lessonAt(s);
-    if (s.mumu) {
-      if (mourningStep(s) || !phase?.times) return;
+    if (s.vox && phase) voxSignals(s);
+    if (s.mumu || s.vox) {
+      if ((s.mumu && mourningStep(s)) || !phase?.times) return;
       const elapsed = s.time - s.lesson.since;
       const release = phase.times[s.lesson.thrown || 0];
       if (elapsed >= release) {
@@ -334,10 +495,24 @@ function bossStep(s, dt) {
     return;
   }
   if (s.mumu && mourningStep(s)) return;
+  if (s.vox) {
+    voxSignals(s);
+    if (outageRemaining(s)) return;
+    if (s.vox.outageUntil) {
+      s.vox.outageUntil=0;
+      s.vox.support=VOX.resetSupport;
+      s.nextPattern=s.time+.34;
+      emit(s,'voxOnAir');
+    }
+  }
   if (s.time >= s.nextPattern) selectPattern(s);
   const p = s.pattern;
   if (!p) return;
   const age = s.time - p.start;
+  if (s.vox) {
+    const pose=p.data.pose;
+    s.vox.posing=Boolean(pose && age>=pose.at && age<pose.at+pose.length);
+  }
   const action = p.data.actions[p.index];
   if (p.data.fake && age < p.data.fake) {
     b.tell = { type: 'fake', progress: clamp(age / p.data.fake, 0, 1) };
@@ -345,7 +520,7 @@ function bossStep(s, dt) {
     const left = action.at - age;
     if (left <= (action.high ? .76 : .4) && p.target === null) p.target = s.player.x + action.lead;
     if (left <= 0) {
-      const pace = s.clock < B.openingPressureUntil && phaseOf(b.hp) === 0 ? 1.18 : 1;
+      const pace = s.vox ? 1.13-s.vox.support*.004 : s.clock < B.openingPressureUntil && phaseOf(b.hp) === 0 ? 1.18 : 1;
       throwAt(s, { ...action, target: p.target, flight: action.flight * pace });
       p.target = null;
       p.index++;
@@ -417,6 +592,7 @@ function returnProp(s, p, input, source) {
   p.vx = velocity.vx;
   p.vy = velocity.vy;
   p.owner = 'riva';
+  if (s.vox) p.order=s.vox.command?.issued;
   if (p.type==='wreath') p.y = foot(p);
   p.source = source;
   p.roll = aimMode(s, input) === 'roll';
@@ -431,7 +607,7 @@ function hurtPlayer(s, amount, type) {
   const p = s.player;
   if (p.invincible > 0) return;
   const protectedRun = protectedOpening(s);
-  const damage = amount * (protectedRun ? B.protectionDamage : s.clock < B.openingPressureUntil ? B.openingDamage : 1);
+  const damage = amount * (protectedRun ? B.protectionDamage : s.clock < B.openingPressureUntil ? (s.vox ? VOX.earlyDamage : B.openingDamage) : 1);
   s.hype = Math.max(protectedRun ? Math.min(s.hype,B.protectionFloor) : 0, s.hype - damage);
   p.hurt = .34;
   p.invincible = .55;
@@ -445,13 +621,14 @@ function hurtPlayer(s, amount, type) {
   emit(s, 'hurt', { x: p.x, y: F.floor - 72, type });
 }
 
-function hitBoss(s, amount, type, source, precise = false) {
+function hitBoss(s, amount, type, source, precise = false, order) {
   const exposed = s.mumu && mournRemaining(s)>0;
-  const guardScale = s.mumu ? (exposed ? MUMU.exposed : MUMU.shield)
+  const guardScale = s.vox ? (voxVulnerable(s) ? VOX.exposed : 1) : s.mumu ? (exposed ? MUMU.exposed : MUMU.shield)
     : source === 'kick' || source === 'chain' ? B.guardReduction[s.boss.guard] : 1;
   if (!s.mumu || source!=='encore') amount *= guardScale;
-  if (source !== 'encore' && source !== 'rig') amount *= precise || source === 'throw' ? B.preciseDamage : s.mumu ? MUMU.regularDamage : B.regularDamage;
-  if (!s.mumu && source === 'kick') {
+  if (source !== 'encore' && source !== 'rig') amount *= s.vox ? (precise || source==='throw' ? VOX.preciseDamage : VOX.normalDamage) :
+    precise || source === 'throw' ? B.preciseDamage : s.mumu ? MUMU.regularDamage : B.regularDamage;
+  if (!s.vox && !s.mumu && source === 'kick') {
     const previous = s.boss.guard;
     s.boss.guard = Math.min(GUARD_LIMIT, previous + 1);
     s.boss.guardUntil = s.clock + B.guardWait;
@@ -470,10 +647,15 @@ function hitBoss(s, amount, type, source, precise = false) {
   }
   s.boss.hp = Math.max(0, s.boss.hp - amount);
   s.boss.hurt = .37;
-  if (source !== 'encore' && source !== 'rig') {
-    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140, { guardScale, mumu:Boolean(s.mumu), exposed:Boolean(exposed) });
+  if (s.vox && type==='mic') {
+    s.vox.cancelNext=true;
+    support(s,-VOX.micSupport);
+    emit(s,'voxMicHit',{x:s.boss.x,y:F.floor-195});
   }
-  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount, guardScale, mumu:Boolean(s.mumu), exposed:Boolean(exposed) });
+  if (source !== 'encore' && source !== 'rig') {
+    reward(s, source === 'throw' ? 'throw' : 'hit', type, s.boss.x, F.floor - 140, { guardScale, mumu:Boolean(s.mumu), vox:Boolean(s.vox), exposed:Boolean(exposed), order });
+  }
+  emit(s, 'bossHit', { x: s.boss.x, y: F.floor - 106, type, amount, guardScale, mumu:Boolean(s.mumu), vox:Boolean(s.vox), exposed:Boolean(exposed) });
 }
 
 function actions(s, input, dt) {
@@ -490,7 +672,7 @@ function actions(s, input, dt) {
     p.invincible = 2;
     p.hurt = 0;
     reward(s, 'encore');
-    if (!s.mumu || mournRemaining(s)>0) hitBoss(s,s.mumu ? MUMU.encoreOpen : B.encoreDamage,'encore','encore');
+    if (!s.mumu || mournRemaining(s)>0) hitBoss(s,s.vox ? VOX.encoreDamage : s.mumu ? MUMU.encoreOpen : B.encoreDamage,'encore','encore');
     else breakSilence(s,MUMU.encoreShield);
   }
   const move = clamp(input.move ?? 0, -1, 1);
@@ -580,7 +762,7 @@ function explode(s, p, rig = false) {
     reward(s, 'rig', 'bomb', p.x, p.y);
     hitBoss(s, B.rigDamage, 'bomb', 'rig');
   } else if (p.owner === 'riva' && Math.abs(p.x - s.boss.x) < radius) {
-    hitBoss(s, PROPS.bomb.damage, 'bomb', p.source,p.precise);
+    hitBoss(s, PROPS.bomb.damage, 'bomb', p.source,p.precise,p.order);
   }
   if (distance(p, playerPoint(s)) < radius) hurtPlayer(s, PROPS.bomb.hurt, 'bomb');
 }
@@ -676,10 +858,10 @@ function propStep(s, dt) {
     }
     if (p.owner === 'riva' && p.grace === 0) {
       if (p.x <= F.crowdGate && p.y > F.floor - 171) {
-        reward(s, 'delivery', p.type, Math.max(p.x, 30), F.floor - 84);
+        reward(s, 'delivery', p.type, Math.max(p.x, 30), F.floor - 84, {order:p.order});
         p.live = false;
       } else if (Math.abs(p.x - s.boss.x) < 35 + def.radius && p.y > F.floor - 181 && p.y <= F.floor) {
-        hitBoss(s, def.damage, p.type, p.source,p.precise);
+        hitBoss(s, def.damage, p.type, p.source,p.precise,p.order);
         p.live = false;
       }
     }
@@ -691,6 +873,7 @@ function propStep(s, dt) {
       if (!q.live || q.owner === 'riva' || q.age < .03 || p.id === q.id || distance(p, q) > PROPS[p.type].radius + PROPS[q.type].radius + 7) continue;
       q.owner = 'riva';
       q.source = 'chain';
+      if (s.vox) q.order=p.order;
       q.grounded = 0;
       q.grace = .11;
       q.vx = p.vx * .85;
@@ -701,7 +884,7 @@ function propStep(s, dt) {
       }
       p.vx *= .37;
       p.vy -= 95;
-      reward(s, 'chain', q.type, q.x, q.y);
+      reward(s, 'chain', q.type, q.x, q.y, {order:p.order});
       break;
     }
   }
@@ -746,11 +929,12 @@ export function advance(s, input = {}, dt = STEP) {
   const poseRetry = lessonAt(s)?.id === 'pose' && s.lesson.retry;
   if (s.time > 6 && s.hype < 100 && !poseRetry) {
     const floor = protectedOpening(s) ? Math.min(s.hype,B.protectionFloor) : 0;
-    s.hype = Math.max(floor, s.hype - (s.mumu ? MUMU.decay : F.decay) * dt);
+    const decay=s.vox ? (s.vox.posing && !inLight(s) ? 1.91 : .86) : s.mumu ? MUMU.decay : F.decay;
+    s.hype = Math.max(floor, s.hype - decay * dt);
   }
   s.history = s.history.filter(entry => s.time - entry.at < 12);
   s.variety = clamp(new Set(s.history.map(entry => entry.kind)).size - 1, 0, 5);
-  updateRequest(s);
+  if (!s.vox) updateRequest(s);
   if (s.hype > 0) {
     bossStep(s, motion);
     actions(s, input, motion);

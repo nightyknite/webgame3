@@ -1,0 +1,4095 @@
+[
+  {
+    "level": "skilled",
+    "seed": 1,
+    "result": "win",
+    "seconds": 65.88,
+    "heat": 89.07,
+    "hp": 0,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 2,
+      "reverse": 5,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 3,
+    "reversalPercent": 71.17,
+    "trapReversalPercent": 55.17,
+    "support": 0,
+    "outages": 3,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.22
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 33.56
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 45.54
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 55.11
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 0.27,
+        "backed": false,
+        "at": 65.88
+      }
+    ],
+    "actions": {
+      "poseAttempts": 8,
+      "kick": 32,
+      "delivery": 4,
+      "hit": 35,
+      "perfect": 10,
+      "pose": 5,
+      "chain": 8,
+      "hurt": 3,
+      "encore": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 2,
+    "result": "win",
+    "seconds": 67.53,
+    "heat": 90.53,
+    "hp": 0,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 3,
+    "reversalPercent": 55.56,
+    "trapReversalPercent": 55.56,
+    "support": 10,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.1
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.7
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.05
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 57.17
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 0.66,
+        "backed": true,
+        "at": 67.53
+      }
+    ],
+    "actions": {
+      "poseAttempts": 6,
+      "kick": 33,
+      "delivery": 3,
+      "hit": 33,
+      "perfect": 9,
+      "pose": 4,
+      "chain": 9,
+      "hurt": 5,
+      "encore": 2
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 3,
+    "result": "win",
+    "seconds": 69.04,
+    "heat": 79.19,
+    "hp": 0,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 53.75,
+    "trapReversalPercent": 45.75,
+    "support": 5,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.1
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.7
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 45.05
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.13
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 24.85,
+        "backed": true,
+        "at": 69.04
+      }
+    ],
+    "actions": {
+      "poseAttempts": 10,
+      "kick": 39,
+      "delivery": 2,
+      "hit": 42,
+      "perfect": 13,
+      "pose": 6,
+      "chain": 13,
+      "hurt": 2,
+      "encore": 3
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 4,
+    "result": "win",
+    "seconds": 67.27,
+    "heat": 73.68,
+    "hp": 0,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 54.9,
+    "trapReversalPercent": 54.9,
+    "support": 22,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.1
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.7
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 45.4
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 56.62
+      }
+    ],
+    "actions": {
+      "poseAttempts": 7,
+      "kick": 36,
+      "delivery": 2,
+      "hit": 41,
+      "perfect": 14,
+      "pose": 4,
+      "chain": 10,
+      "hurt": 2,
+      "encore": 3
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 5,
+    "result": "win",
+    "seconds": 61.74,
+    "heat": 84.68,
+    "hp": 0,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 54.9,
+    "trapReversalPercent": 54.9,
+    "support": 44,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.07
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 33.57
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.14
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 55.47
+      }
+    ],
+    "actions": {
+      "poseAttempts": 10,
+      "kick": 26,
+      "delivery": 3,
+      "hit": 25,
+      "perfect": 7,
+      "pose": 7,
+      "chain": 9,
+      "dash": 1,
+      "dodge": 1,
+      "encore": 3,
+      "catch": 1,
+      "toss": 1,
+      "hurt": 3
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 13,
+    "result": "win",
+    "seconds": 58.31,
+    "heat": 99.66,
+    "hp": 0,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 3,
+    "reversalPercent": 58.71,
+    "trapReversalPercent": 58.71,
+    "support": 0,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.22
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.5
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.47
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 3.81,
+        "backed": true,
+        "at": 58.31
+      }
+    ],
+    "actions": {
+      "poseAttempts": 8,
+      "kick": 27,
+      "delivery": 5,
+      "hit": 25,
+      "perfect": 11,
+      "pose": 6,
+      "chain": 5,
+      "hurt": 3,
+      "encore": 3,
+      "dash": 1,
+      "dodge": 1,
+      "catch": 1,
+      "toss": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 42,
+    "result": "win",
+    "seconds": 71.28,
+    "heat": 65,
+    "hp": 0,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 54.9,
+    "trapReversalPercent": 54.9,
+    "support": 13,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.22
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.71
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 45.44
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 63.84
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 69.09
+      }
+    ],
+    "actions": {
+      "poseAttempts": 11,
+      "kick": 38,
+      "delivery": 1,
+      "hit": 41,
+      "perfect": 13,
+      "pose": 4,
+      "chain": 11,
+      "hurt": 5,
+      "encore": 3,
+      "dash": 2,
+      "dodge": 2
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 90,
+    "result": "win",
+    "seconds": 69.03,
+    "heat": 90.44,
+    "hp": 0,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 2,
+    "reversalPercent": 53.93,
+    "trapReversalPercent": 53.93,
+    "support": 5,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.57
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 32.68
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.57
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 33.03,
+        "backed": true,
+        "at": 69.03
+      }
+    ],
+    "actions": {
+      "poseAttempts": 9,
+      "kick": 36,
+      "delivery": 2,
+      "hit": 39,
+      "perfect": 17,
+      "pose": 5,
+      "dash": 1,
+      "dodge": 1,
+      "encore": 3,
+      "chain": 12
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 2026,
+    "result": "win",
+    "seconds": 55.73,
+    "heat": 88.6,
+    "hp": 0,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 3,
+    "reversalPercent": 64.2,
+    "trapReversalPercent": 64.2,
+    "support": 0,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 22.22
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 33.65
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.39
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 9.3,
+        "backed": true,
+        "at": 55.73
+      }
+    ],
+    "actions": {
+      "poseAttempts": 7,
+      "kick": 27,
+      "delivery": 2,
+      "hit": 28,
+      "perfect": 8,
+      "pose": 4,
+      "chain": 4,
+      "hurt": 5,
+      "encore": 2
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 57.49,
+    "heat": 0,
+    "hp": 31.05,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 2,
+      "reverse": 3,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 72.52,
+    "trapReversalPercent": 49.31,
+    "support": 27,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.65
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 34.77
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 44.41
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.49
+      }
+    ],
+    "actions": {
+      "poseAttempts": 9,
+      "kick": 15,
+      "delivery": 4,
+      "hit": 15,
+      "hurt": 17,
+      "pose": 4,
+      "catch": 4,
+      "toss": 4,
+      "chain": 8,
+      "encore": 1,
+      "perfect": 6,
+      "throw": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 2,
+    "result": "win",
+    "seconds": 80.78,
+    "heat": 41.95,
+    "hp": 0,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 4,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 73.49,
+    "trapReversalPercent": 57.49,
+    "support": 0,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.31
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.25
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 44.96
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 57.72
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 69.23
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "reverse",
+        "damage": 23.49,
+        "backed": true,
+        "at": 80.78
+      }
+    ],
+    "actions": {
+      "poseAttempts": 18,
+      "kick": 19,
+      "delivery": 8,
+      "hit": 20,
+      "hurt": 28,
+      "pose": 8,
+      "chain": 12,
+      "catch": 4,
+      "toss": 4,
+      "throw": 1,
+      "encore": 1,
+      "perfect": 7
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 3,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 61.03,
+    "hp": 21.81,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 6,
+      "reverse": 1,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 43.48,
+    "trapReversalPercent": 43.48,
+    "support": 56,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.31
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 32.74
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.35
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 60.52
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 71.48
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 81.4
+      }
+    ],
+    "actions": {
+      "poseAttempts": 20,
+      "kick": 23,
+      "delivery": 4,
+      "hit": 29,
+      "hurt": 32,
+      "pose": 9,
+      "chain": 11,
+      "catch": 4,
+      "toss": 4,
+      "throw": 3,
+      "encore": 1,
+      "perfect": 15
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 4,
+    "result": "win",
+    "seconds": 75.67,
+    "heat": 80.99,
+    "hp": 0,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 3,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 70.66,
+    "trapReversalPercent": 62.66,
+    "support": 1,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.31
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 33.75
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 45.5
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 58.22
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 28.66,
+        "backed": true,
+        "at": 75.67
+      }
+    ],
+    "actions": {
+      "poseAttempts": 18,
+      "kick": 20,
+      "delivery": 6,
+      "hit": 23,
+      "hurt": 23,
+      "pose": 8,
+      "chain": 10,
+      "catch": 4,
+      "toss": 4,
+      "throw": 3,
+      "encore": 1,
+      "perfect": 10,
+      "dash": 1,
+      "dodge": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 5,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 60.86,
+    "hp": 18.72,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 1,
+      "cancel": 1
+    },
+    "reversals": 1,
+    "reversalPercent": 51.67,
+    "trapReversalPercent": 41.83,
+    "support": 1,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.31
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.34
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.96
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.58
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 69.48
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 78.33
+      }
+    ],
+    "actions": {
+      "poseAttempts": 21,
+      "kick": 29,
+      "delivery": 4,
+      "hit": 37,
+      "hurt": 26,
+      "pose": 10,
+      "chain": 14,
+      "perfect": 18,
+      "encore": 1,
+      "catch": 1,
+      "toss": 1,
+      "throw": 1,
+      "dash": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 77.25,
+    "heat": 0,
+    "hp": 20.87,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 2,
+      "reverse": 4,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 73.3,
+    "trapReversalPercent": 42.97,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.65
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.64
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.31
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.53
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 69.83
+      }
+    ],
+    "actions": {
+      "poseAttempts": 18,
+      "kick": 23,
+      "delivery": 10,
+      "hit": 21,
+      "hurt": 23,
+      "pose": 6,
+      "catch": 3,
+      "toss": 3,
+      "throw": 2,
+      "perfect": 11,
+      "encore": 1,
+      "chain": 10
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 42,
+    "result": "win",
+    "seconds": 80.28,
+    "heat": 77.54,
+    "hp": 0,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 3,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 63.74,
+    "trapReversalPercent": 55.74,
+    "support": 0,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.65
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.79
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.02
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.37
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 68.59
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 21.74,
+        "backed": true,
+        "at": 80.28
+      }
+    ],
+    "actions": {
+      "poseAttempts": 14,
+      "kick": 26,
+      "delivery": 6,
+      "hit": 28,
+      "hurt": 22,
+      "pose": 7,
+      "catch": 3,
+      "toss": 3,
+      "chain": 12,
+      "encore": 1,
+      "perfect": 14
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 90,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 28.98,
+    "hp": 17.58,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 4,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 70.37,
+    "trapReversalPercent": 41.25,
+    "support": 27,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.33
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.55
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 45.72
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 57.09
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 69.24
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 81.28
+      }
+    ],
+    "actions": {
+      "poseAttempts": 15,
+      "kick": 25,
+      "delivery": 8,
+      "hit": 35,
+      "hurt": 26,
+      "pose": 11,
+      "catch": 3,
+      "toss": 3,
+      "throw": 1,
+      "chain": 18,
+      "encore": 1,
+      "perfect": 12
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 2026,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 71.54,
+    "hp": 56.2,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 7,
+      "reverse": 0,
+      "miss": 1,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 56,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.98
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.65
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 32.4
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.8
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 57.33
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 69.35
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 81.83
+      }
+    ],
+    "actions": {
+      "poseAttempts": 19,
+      "kick": 27,
+      "delivery": 8,
+      "hit": 34,
+      "hurt": 32,
+      "pose": 9,
+      "catch": 10,
+      "toss": 10,
+      "chain": 15,
+      "encore": 1,
+      "perfect": 13,
+      "throw": 4
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 62.04,
+    "heat": 0,
+    "hp": 55.81,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 1,
+      "miss": 3,
+      "cancel": 1
+    },
+    "reversals": 1,
+    "reversalPercent": 76.94,
+    "trapReversalPercent": 76.94,
+    "support": 15,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 27.82
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.08
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.98
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      }
+    ],
+    "actions": {
+      "hurt": 18,
+      "dash": 3,
+      "dodge": 1,
+      "kick": 11,
+      "hit": 14,
+      "chain": 9,
+      "perfect": 3
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 2,
+    "result": "hype",
+    "seconds": 36.6,
+    "heat": 0,
+    "hp": 81.03,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 2,
+      "miss": 2,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 84.35,
+    "trapReversalPercent": 0,
+    "support": 33,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.79
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.4
+      }
+    ],
+    "actions": {
+      "hurt": 9,
+      "kick": 8,
+      "perfect": 3,
+      "chain": 7,
+      "hit": 11
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 3,
+    "result": "hype",
+    "seconds": 34.17,
+    "heat": 0,
+    "hp": 82.44,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 2,
+      "miss": 2,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 91.11,
+    "trapReversalPercent": 0,
+    "support": 33,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.79
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.4
+      }
+    ],
+    "actions": {
+      "hurt": 10,
+      "kick": 6,
+      "perfect": 2,
+      "chain": 5,
+      "hit": 6
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 4,
+    "result": "hype",
+    "seconds": 54.27,
+    "heat": 0,
+    "hp": 72.5,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 3,
+      "miss": 2,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 87.27,
+    "trapReversalPercent": 29.09,
+    "support": 44,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.79
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.98
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 44.83
+      }
+    ],
+    "actions": {
+      "hurt": 16,
+      "kick": 12,
+      "perfect": 5,
+      "chain": 6,
+      "hit": 11,
+      "delivery": 3
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 5,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 80.04,
+    "hp": 29.76,
+    "decisions": 8,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 2,
+      "miss": 2,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 59.8,
+    "trapReversalPercent": 48.41,
+    "support": 56,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.52
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.47
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 45.42
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 56.34
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 69.92
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 81.02
+      }
+    ],
+    "actions": {
+      "hurt": 23,
+      "kick": 25,
+      "perfect": 5,
+      "chain": 21,
+      "hit": 34,
+      "delivery": 2,
+      "catch": 2,
+      "toss": 2,
+      "throw": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 31.57,
+    "heat": 0,
+    "hp": 100,
+    "decisions": 3,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 0,
+      "miss": 3,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 75,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 27.82
+      }
+    ],
+    "actions": {
+      "hurt": 12,
+      "dash": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 42,
+    "result": "hype",
+    "seconds": 32.04,
+    "heat": 0,
+    "hp": 99.76,
+    "decisions": 3,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 0,
+      "miss": 3,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 75,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 27.82
+      }
+    ],
+    "actions": {
+      "hurt": 10,
+      "dash": 2,
+      "kick": 1,
+      "hit": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 90,
+    "result": "hype",
+    "seconds": 86.41,
+    "heat": 0,
+    "hp": 67.93,
+    "decisions": 7,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 1,
+      "miss": 3,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 24.95,
+    "trapReversalPercent": 24.95,
+    "support": 14,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 27.82
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.57
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 46.08
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 57.82
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 69.37
+      }
+    ],
+    "actions": {
+      "hurt": 31,
+      "kick": 19,
+      "chain": 13,
+      "hit": 20,
+      "dash": 6,
+      "catch": 1,
+      "toss": 1,
+      "throw": 1,
+      "delivery": 4,
+      "perfect": 6
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 2026,
+    "result": "hype",
+    "seconds": 41.8,
+    "heat": 0,
+    "hp": 92.68,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 0,
+      "miss": 3,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 66,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 7.1
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 14.91
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "miss",
+        "damage": 0,
+        "backed": false,
+        "at": 27.82
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.35
+      }
+    ],
+    "actions": {
+      "hurt": 15,
+      "dash": 2,
+      "kick": 5,
+      "chain": 2,
+      "hit": 5,
+      "perfect": 2
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 42.15,
+    "heat": 0,
+    "hp": 84.55,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 0,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 45,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.22
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 32.88
+      }
+    ],
+    "actions": {
+      "kick": 2,
+      "delivery": 1,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 19,
+      "chain": 1,
+      "hit": 1
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 2,
+    "result": "hype",
+    "seconds": 41.25,
+    "heat": 0,
+    "hp": 89.69,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 0,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 75,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 33.44
+      }
+    ],
+    "actions": {
+      "kick": 4,
+      "delivery": 1,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 17,
+      "perfect": 1,
+      "hit": 3
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 3,
+    "result": "hype",
+    "seconds": 42.27,
+    "heat": 0,
+    "hp": 82.7,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 3,
+      "reverse": 1,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 46.24,
+    "trapReversalPercent": 0,
+    "support": 37,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.99
+      }
+    ],
+    "actions": {
+      "kick": 2,
+      "delivery": 3,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 19,
+      "chain": 1
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 4,
+    "result": "hype",
+    "seconds": 50.7,
+    "heat": 0,
+    "hp": 49.82,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 1,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 67.76,
+    "trapReversalPercent": 67.76,
+    "support": 11,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 32.72
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 44.43
+      }
+    ],
+    "actions": {
+      "kick": 2,
+      "delivery": 1,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 21,
+      "chain": 3,
+      "hit": 2,
+      "catch": 1,
+      "toss": 1,
+      "throw": 1
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 5,
+    "result": "hype",
+    "seconds": 54.82,
+    "heat": 0,
+    "hp": 49.69,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 1,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 67.58,
+    "trapReversalPercent": 67.58,
+    "support": 11,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.39
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 33.33
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.07
+      }
+    ],
+    "actions": {
+      "kick": 3,
+      "delivery": 1,
+      "poseAttempts": 3,
+      "pose": 3,
+      "hurt": 21,
+      "perfect": 1,
+      "chain": 1,
+      "hit": 3
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 42.72,
+    "heat": 0,
+    "hp": 84.7,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 0,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 45,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.22
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.13
+      }
+    ],
+    "actions": {
+      "kick": 2,
+      "delivery": 2,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 21
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 42,
+    "result": "hype",
+    "seconds": 41.76,
+    "heat": 0,
+    "hp": 89.69,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 0,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 75,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.22
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 33.53
+      }
+    ],
+    "actions": {
+      "kick": 4,
+      "delivery": 1,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 18,
+      "perfect": 1,
+      "hit": 3
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 90,
+    "result": "hype",
+    "seconds": 55.06,
+    "heat": 0,
+    "hp": 50.7,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 1,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 68.97,
+    "trapReversalPercent": 68.97,
+    "support": 11,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.36
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 32.58
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.11
+      }
+    ],
+    "actions": {
+      "kick": 3,
+      "delivery": 3,
+      "poseAttempts": 3,
+      "pose": 2,
+      "hurt": 23,
+      "dash": 1,
+      "dodge": 1,
+      "chain": 2
+    }
+  },
+  {
+    "level": "alwaysFollow",
+    "seed": 2026,
+    "result": "hype",
+    "seconds": 42.82,
+    "heat": 0,
+    "hp": 84.3,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 4,
+      "reverse": 0,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 0,
+    "reversalPercent": 0,
+    "trapReversalPercent": 0,
+    "support": 45,
+    "outages": 0,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "follow",
+        "damage": 3.3,
+        "backed": false,
+        "at": 2.82
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 8.35
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 21.22
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.17
+      }
+    ],
+    "actions": {
+      "kick": 2,
+      "delivery": 1,
+      "poseAttempts": 2,
+      "pose": 2,
+      "hurt": 20,
+      "perfect": 1,
+      "chain": 1,
+      "hit": 1
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 45.1,
+    "heat": 0,
+    "hp": 49.11,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 5,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 96.88,
+    "trapReversalPercent": 56.79,
+    "support": 10,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.33
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 45.1
+      }
+    ],
+    "actions": {
+      "kick": 8,
+      "hit": 5,
+      "perfect": 3,
+      "hurt": 13,
+      "chain": 1,
+      "delivery": 2
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 2,
+    "result": "hype",
+    "seconds": 34.84,
+    "heat": 0,
+    "hp": 57.77,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 97.81,
+    "trapReversalPercent": 49.5,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.56
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 34.84
+      }
+    ],
+    "actions": {
+      "kick": 3,
+      "hit": 3,
+      "perfect": 1,
+      "hurt": 7,
+      "dash": 2,
+      "dodge": 2,
+      "catch": 1,
+      "toss": 1,
+      "chain": 1
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 3,
+    "result": "hype",
+    "seconds": 34.77,
+    "heat": 0,
+    "hp": 57.77,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 97.81,
+    "trapReversalPercent": 49.5,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.56
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 34.57
+      }
+    ],
+    "actions": {
+      "kick": 4,
+      "hit": 3,
+      "perfect": 1,
+      "hurt": 9,
+      "dash": 1,
+      "dodge": 1,
+      "delivery": 1
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 4,
+    "result": "hype",
+    "seconds": 41.5,
+    "heat": 0,
+    "hp": 56.93,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 2,
+    "reversalPercent": 95.88,
+    "trapReversalPercent": 67.09,
+    "support": 44,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.56
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.17
+      }
+    ],
+    "actions": {
+      "kick": 5,
+      "hit": 5,
+      "perfect": 2,
+      "hurt": 12
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 5,
+    "result": "hype",
+    "seconds": 56,
+    "heat": 0,
+    "hp": 23.88,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 2,
+    "reversalPercent": 88.41,
+    "trapReversalPercent": 72.12,
+    "support": 44,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.19
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.11
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 34,
+        "backed": true,
+        "at": 44.42
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      }
+    ],
+    "actions": {
+      "kick": 7,
+      "hit": 9,
+      "perfect": 2,
+      "hurt": 14,
+      "chain": 4
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 33.2,
+    "heat": 0,
+    "hp": 57.22,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 96.55,
+    "trapReversalPercent": 48.86,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.2
+      }
+    ],
+    "actions": {
+      "kick": 7,
+      "hit": 5,
+      "perfect": 2,
+      "hurt": 11
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 42,
+    "result": "hype",
+    "seconds": 32.02,
+    "heat": 0,
+    "hp": 65.38,
+    "decisions": 3,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 96.18,
+    "trapReversalPercent": 60.37,
+    "support": 27,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.08
+      }
+    ],
+    "actions": {
+      "kick": 4,
+      "hit": 4,
+      "perfect": 2,
+      "hurt": 10
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 90,
+    "result": "hype",
+    "seconds": 32.02,
+    "heat": 0,
+    "hp": 65.16,
+    "decisions": 3,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 95.58,
+    "trapReversalPercent": 59.99,
+    "support": 27,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.27
+      }
+    ],
+    "actions": {
+      "kick": 4,
+      "hit": 4,
+      "perfect": 2,
+      "hurt": 9
+    }
+  },
+  {
+    "level": "alwaysReverse",
+    "seed": 2026,
+    "result": "hype",
+    "seconds": 38.22,
+    "heat": 0,
+    "hp": 64.9,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 3,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 94.86,
+    "trapReversalPercent": 59.54,
+    "support": 48,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.9
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.34
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 21.08
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 32.63
+      }
+    ],
+    "actions": {
+      "kick": 5,
+      "hit": 6,
+      "perfect": 2,
+      "hurt": 13,
+      "chain": 1
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 44.42,
+    "heat": 0,
+    "hp": 52.35,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 86.68,
+    "trapReversalPercent": 43.86,
+    "support": 14,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.96
+      },
+      {
+        "id": "hit",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 33.24
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 44.42
+      }
+    ],
+    "actions": {
+      "kick": 20,
+      "hit": 22,
+      "perfect": 4,
+      "chain": 4,
+      "hurt": 9
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 2,
+    "result": "hype",
+    "seconds": 76.6,
+    "heat": 0,
+    "hp": 39.01,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 2,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 1,
+    "reversalPercent": 67.72,
+    "trapReversalPercent": 34.27,
+    "support": 44,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.91
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 33.02
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 43.82
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "follow",
+        "damage": 0,
+        "backed": false,
+        "at": 57.68
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 69.33
+      }
+    ],
+    "actions": {
+      "kick": 38,
+      "hit": 44,
+      "perfect": 11,
+      "hurt": 13,
+      "chain": 11
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 3,
+    "result": "hype",
+    "seconds": 63.86,
+    "heat": 0,
+    "hp": 41.4,
+    "decisions": 5,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 5,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 2,
+    "reversalPercent": 84.13,
+    "trapReversalPercent": 49.32,
+    "support": 44,
+    "outages": 2,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.91
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.53
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 45.13
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.87
+      }
+    ],
+    "actions": {
+      "kick": 24,
+      "hit": 30,
+      "perfect": 5,
+      "hurt": 15,
+      "chain": 8
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 4,
+    "result": "hype",
+    "seconds": 78.13,
+    "heat": 0,
+    "hp": 33.55,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 1,
+      "reverse": 5,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 2,
+    "reversalPercent": 74.19,
+    "trapReversalPercent": 43.49,
+    "support": 44,
+    "outages": 3,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.91
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.97
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 45.22
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 70.51
+      }
+    ],
+    "actions": {
+      "kick": 30,
+      "hit": 40,
+      "perfect": 5,
+      "hurt": 14,
+      "chain": 16
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 5,
+    "result": "hype",
+    "seconds": 34.82,
+    "heat": 0,
+    "hp": 54.77,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 91.3,
+    "trapReversalPercent": 46.2,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.89
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.67
+      }
+    ],
+    "actions": {
+      "kick": 13,
+      "hit": 14,
+      "perfect": 3,
+      "hurt": 8,
+      "chain": 1
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 33.12,
+    "heat": 0,
+    "hp": 54.7,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 91.16,
+    "trapReversalPercent": 46.13,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.96
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 33.12
+      }
+    ],
+    "actions": {
+      "kick": 13,
+      "hit": 16,
+      "perfect": 2,
+      "chain": 3,
+      "hurt": 7
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 42,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 25.88,
+    "hp": 33.66,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 2,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 2
+    },
+    "reversals": 2,
+    "reversalPercent": 62.25,
+    "trapReversalPercent": 43.56,
+    "support": 44,
+    "outages": 3,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.96
+      },
+      {
+        "id": "flower",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.55
+      },
+      {
+        "id": "chain",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 44.8
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "follow",
+        "damage": 6,
+        "backed": false,
+        "at": 68.34
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 79.83
+      }
+    ],
+    "actions": {
+      "kick": 38,
+      "hit": 48,
+      "perfect": 7,
+      "chain": 11,
+      "hurt": 18
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 90,
+    "result": "hype",
+    "seconds": 39.13,
+    "heat": 0,
+    "hp": 53.5,
+    "decisions": 4,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 4,
+      "miss": 0,
+      "cancel": 0
+    },
+    "reversals": 1,
+    "reversalPercent": 88.82,
+    "trapReversalPercent": 44.95,
+    "support": 10,
+    "outages": 1,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.9
+      },
+      {
+        "id": "hit",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.49
+      }
+    ],
+    "actions": {
+      "kick": 13,
+      "hit": 15,
+      "perfect": 5,
+      "hurt": 8,
+      "chain": 3
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 2026,
+    "result": "hype",
+    "seconds": 68.96,
+    "heat": 0,
+    "hp": 31.27,
+    "decisions": 6,
+    "outcomes": {
+      "follow": 0,
+      "reverse": 6,
+      "miss": 0,
+      "cancel": 1
+    },
+    "reversals": 2,
+    "reversalPercent": 83.37,
+    "trapReversalPercent": 42.05,
+    "support": 0,
+    "outages": 3,
+    "details": [
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 4.4,
+        "backed": false,
+        "at": 2.97
+      },
+      {
+        "id": "pose",
+        "truth": false,
+        "action": "reverse",
+        "damage": 20.9,
+        "backed": false,
+        "at": 10.05
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 20.96
+      },
+      {
+        "id": "chain",
+        "truth": false,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 32.43
+      },
+      {
+        "id": "pose",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 44.8
+      },
+      {
+        "id": "mic",
+        "truth": null,
+        "action": "cancel",
+        "damage": 0,
+        "at": 55.83
+      },
+      {
+        "id": "flower",
+        "truth": true,
+        "action": "reverse",
+        "damage": 8,
+        "backed": false,
+        "at": 68.96
+      }
+    ],
+    "actions": {
+      "kick": 34,
+      "hit": 41,
+      "perfect": 7,
+      "chain": 9,
+      "hurt": 7
+    }
+  }
+]

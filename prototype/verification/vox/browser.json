@@ -1,0 +1,33 @@
+{
+  "browser": "159.0.8154.113",
+  "tutorial": [
+    {
+      "id": "flower",
+      "truth": true,
+      "action": "follow",
+      "damage": 3.3,
+      "backed": false,
+      "at": 2.69
+    },
+    {
+      "id": "pose",
+      "truth": false,
+      "action": "reverse",
+      "damage": 20.9,
+      "backed": false,
+      "at": 10.17
+    }
+  ],
+  "outage": true,
+  "micCancelsNext": true,
+  "mobileWidth": 390,
+  "shortDesktop": [
+    1024,
+    500
+  ],
+  "noInput": {
+    "seconds": 14.91,
+    "pattern": "call-response"
+  },
+  "errors": []
+}

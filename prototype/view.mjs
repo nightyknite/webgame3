@@ -1,3 +1,4 @@
+import { outageRemaining } from './vox.mjs';
 import { MUMU, mournRemaining } from './mumu.mjs';
 import { FIELD as F, PROPS } from './data.mjs';
 import { GUARD_LIMIT, isGuarding, poseCharge, aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
@@ -112,7 +113,14 @@ function propShape(g, type, x, y, angle = 0, scale = 1, hot = false) {
   g.translate(x, y);
   g.rotate(angle);
   g.scale(scale, scale);
-  if (type === 'wreath') {
+  if (type === 'mic') {
+    polygon(g,[[-22,-7],[-5,-8],[12,-6],[16,4],[-19,8]],'#4d3c54','#fff1b9',2.5);
+    ellipse(g,14,-1,14,12,'#d3bd94','#352639');
+    for(const y of [-7,-2,3,8]) {
+      g.fillStyle='#63536d';g.fillRect(6,y,17,2);
+    }
+    ellipse(g,-13,0,2.3,2.3,'#fff276');
+  } else if (type === 'wreath') {
     ellipse(g,0,0,24,24,null,'#242322');
     g.lineWidth=13; ellipse(g,0,0,19,19,null,'#344b35');
     for (let i=0;i<12;i++) {
@@ -299,6 +307,50 @@ function mumuActor(g,s,img,aspect,playing,x=s.boss.x,scale=1) {
   }
 }
 
+function voxActor(g,s,img,aspect,playing,x=s.boss.x,scale=1) {
+  const v=s.vox;
+  const c=v?.command;
+  const cue=c && !c.outcome;
+  const down=outageRemaining(s);
+  const panic=playing && v.support<35;
+  const pulse=cue ? Math.max(0,1-(s.clock-c.issued)/1.4) : 0;
+  const wobble=panic ? Math.sin(s.time*17)*.035 : 0;
+  g.save();
+  g.translate(x,464+(down ? 9:0));
+  g.scale(aspect*scale,scale);
+  g.rotate((down ? .19 : v?.posing ? -.16 : cue ? -.065 : 0)+wobble);
+  if (down) g.scale(1,.89);
+  actor(g,img,247);
+  if (playing && !down && (cue || v.posing)) {
+    const handX=-47-pulse*16, handY=-146-pulse*22;
+    polygon(g,[[-18,-129],[-32,-119],[handX-7,handY+11],[handX+2,handY-5]],'#d34543','#4d2236',3);
+    propShape(g,'mic',handX-5,handY-10,-.75,1.15);
+    for(let i=0;i<3;i++) {
+      const tip=handX-21-i*7-pulse*12;
+      const y=handY-21+i*14;
+      polygon(g,[[tip+13,y],[tip-28-pulse*8,y-11],[tip,y+4]],cue&&!c.truth?'#ffb090':'#ffe7a1');
+    }
+  }
+  g.restore();
+  if (!playing) return;
+
+  const y=181;
+  g.fillStyle='#241825ed';g.fillRect(x-85,y-26,170,51);
+  g.strokeStyle=down?'#fe873a':panic?'#ffd783':'#e5a5b3';g.lineWidth=2;g.strokeRect(x-85,y-26,170,51);
+  const label=down ? '放送事故 '+(Math.ceil(down*10)/10).toFixed(1)+'秒' : '支持 '+Math.ceil(v.support)+'%';
+  text(g,label,x,y-4,21,down?'#fff2b5':'#ffe1d0');
+  g.fillStyle='#50364c';g.fillRect(x-70,y+6,140,10);
+  g.fillStyle=panic?'#ffc978':'#ff9eaa';g.fillRect(x-70,y+6,140*v.support/100,10);
+  if (panic && !down) {
+    polygon(g,[[x+53,205],[x+59,220],[x+49,222]],'#ffe2ab');
+    star(g,x+74,214,8,'#ffaf9f');
+  }
+  if (!cue && !down && s.boss.tell) {
+    const from=s.boss.tell.crowd ? 109 : x-49;
+    propShape(g,s.boss.tell.type,from,252,-.45,1.05);
+  }
+}
+
 function guardMeter(g, x, y, guard) {
   g.fillStyle = '#201226ee';
   g.fillRect(x-73,y-24,146,48);
@@ -374,20 +426,23 @@ function riva(g, s, assets, aspect) {
 
 function audience(g, s, reduced) {
   const charge = poseCharge(s);
+  const voxOrder=s.vox?.command;
+  const signal=voxOrder && !voxOrder.outcome && s.clock-voxOrder.issued<2.1;
   for (let row = 0; row < 2; row++) {
     for (let i = 0; i < (row ? 18 : 24); i++) {
       const x = i * (row ? 68 : 49) + (row ? 4 : -18);
       const near = Math.abs(x-s.player.x);
       const excitement = near < 290 ? charge * (1-near/290) : 0;
       const idle = s.hype > 72 ? 21 : s.hype > 30 ? 5 : 2;
-      const amplitude = reduced ? 2 : idle*(s.mumu && !mournRemaining(s) ? .58 : 1) + excitement*25;
+      const response=signal ? (voxOrder.truth ? 28 : -idle*.78) : 0;
+      const amplitude = reduced ? 2 : idle*(s.mumu && !mournRemaining(s) ? .58 : 1) + excitement*25 + response;
       const lift = Math.max(0, Math.sin(s.time * (s.hype > 72 ? 9 : 3) + i * 1.813 + row)) * amplitude;
       const size = ((i * 37) % 12) + (row ? 16 : 11);
       const y = (row ? 600 : 573) - lift - ((i * 11) % 13);
       const tint = row ? '#130f1b' : '#251527';
       ellipse(g,x,y,size,size*1.03,tint,row ? '#361c36' : '#54283d');
       ellipse(g,x,y+49,size*1.92,52,tint);
-      if ((i + row) % 3 === 0 || s.hype > 72 || excitement > .35) {
+      if ((i + row) % 3 === 0 || s.hype > 72 || excitement > .35 || signal && voxOrder.truth) {
         g.strokeStyle = tint;
         g.lineWidth = row ? 10 : 8;
         g.lineCap = 'round';
@@ -395,6 +450,7 @@ function audience(g, s, reduced) {
         g.lineTo(x+size*1.4,y+13);
         g.lineTo(x+size*(s.hype < 30 ? 1.9 : 1.45),y-(s.hype > 72 ? 25 : 8));
         g.stroke();
+        if (signal && voxOrder.truth && !row && i%4===1) star(g,x+size,y-36,7,'#fff28c');
         if (excitement > .35 && !row) star(g,x+size*1.55,y-16,5+excitement*5,'#ffd766');
       }
     }
@@ -403,12 +459,12 @@ function audience(g, s, reduced) {
 
 const LABELS = { hit: 'チカに命中', delivery: '観客へ配達', chain: '連鎖', catch: 'キャッチ', throw: 'キャッチ投げ',
   pose: '決めポーズ', dodge: 'ギリギリ回避', perfect: 'PERFECT', rig: '落刃コンボ', encore: 'ENCORE!', bored: '観客が飽きてきた', hurt: '被弾' };
-const bursts = new Set(['silenceBreak','offering','mournStart','kick','bossHit','sweep','explode','blade','perfect','delivery','chain','pose','encore','hurt','dodge','catch','fuse']);
+const bursts = new Set(['voxOrder','voxDecision','voxOutage','voxMic','silenceBreak','offering','mournStart','kick','bossHit','sweep','explode','blade','perfect','delivery','chain','pose','encore','hurt','dodge','catch','fuse']);
 
 export function createView(canvas) {
   const g = canvas.getContext('2d', { alpha: false });
   const background = backdrop();
-  const assets = { riva: asset('riva'), kick: asset('riva-kick'), chika: asset('chika'), mumu:asset('mumu') };
+  const assets = { riva: asset('riva'), kick: asset('riva-kick'), chika: asset('chika'), mumu:asset('mumu'), vox:asset('vox') };
   const particles = [];
   const captions = [];
   let shake = 0;
@@ -417,12 +473,17 @@ export function createView(canvas) {
 
   function notify(e, reduced) {
     const reducedHit = e.kind === 'bossHit' && e.guardScale < 1;
-    const label = e.kind === 'silenceBreak' ? '静寂 −'+e.amount
+    const label = e.kind==='voxDecision' && e.action==='reverse' ? (e.truth ? '逆転・熱狂↓' : '逆転！')
+      : e.kind==='bossHit' && e.vox && e.guardScale>1 ? '好機・返球150%  −'+e.amount.toFixed(1)+'pt'
+      : e.kind==='hit' && e.vox ? (e.guardScale>1 ? null : 'ヴォックスに命中')
+      : e.kind==='voxMicHit' ? 'マイク直撃・次の指示中止'
+      : e.kind==='voxAudienceMic' ? '観客が実況を奪った！'
+      : e.kind === 'silenceBreak' ? '静寂 −'+e.amount
       : e.kind==='bossHit' && e.mumu && e.exposed ? '好機・返球150%  −'+e.amount.toFixed(1)+'pt'
       : reducedHit ? (e.mumu ? '盾・返球' : '見切り・返球') + Math.round(e.guardScale*100) + '%  −' + e.amount.toFixed(1) + 'pt'
       : e.kind === 'hit' && e.guardScale < 1 ? null : LABELS[e.kind];
     if (label) {
-      const bossCaption = reducedHit || e.exposed || e.kind === 'hit' || e.kind === 'throw';
+      const bossCaption = reducedHit || e.kind==='bossHit' && e.vox || e.exposed || e.kind === 'hit' || e.kind === 'throw';
       if (bossCaption) {
         const previous = captions.findIndex(caption=>caption.bossCaption);
         if (previous!==-1) captions.splice(previous,1);
@@ -457,6 +518,16 @@ export function createView(canvas) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     g.setTransform(w/W,0,0,h/H,0,0);
     g.drawImage(background,0,0);
+    if (s.vox) {
+      const down=outageRemaining(s);
+      g.fillStyle=down?'#4f26404b':'#58363928';g.fillRect(0,0,W,H);
+      if (down || s.vox.posing) {
+        const x=s.boss.x, light=g.createLinearGradient(x,50,x,460);
+        light.addColorStop(0,'#ffe78f10');light.addColorStop(1,down?'#ff986884':'#ffed9873');
+        polygon(g,[[x-25,50],[x+19,50],[x+135,470],[x-130,470]],light);
+        ellipse(g,x,464,128,17,'#ffec8a33',down?'#ffb175':'#ffdd79');
+      }
+    }
     if (s.mumu) {
       g.fillStyle='#322f6043';g.fillRect(0,0,W,H);
       if (mournRemaining(s)>0) {
@@ -490,7 +561,7 @@ export function createView(canvas) {
       star(g,x,FLOOR-21,8,'#ff8da8');
     }
     rig(g,s,reduced);
-    targetDais(g,s.boss,input.intro ? 'CHIKA  /  MUMU' : s.mumu ? 'MUMU' : 'CHIKA');
+    targetDais(g,s.boss,input.intro ? (input.hasVox?'CHIKA / MUMU / VOX':'CHIKA / MUMU') : s.vox ? 'VOX' : s.mumu ? 'MUMU' : 'CHIKA');
     for (const prop of s.props) {
       const altitude = Math.max(0,FLOOR-prop.y);
       const rx = PROPS[prop.type].radius*(1.1+altitude/850);
@@ -501,9 +572,16 @@ export function createView(canvas) {
     text(g,'◀ 客席',51,503,18,'#ffd9a1');
     const aspect = Math.max(1,Math.min(1.52,(h/H)/(w/W)));
     if (input.intro) {
-      g.save(); g.translate(-62,0); chika(g,s,assets.chika,aspect*.76,reduced,false);g.restore();
-      mumuActor(g,s,assets.mumu,aspect*.76,false,998,.92);
-    } else if(s.mumu) mumuActor(g,s,assets.mumu,aspect,true);
+      if (input.hasVox) {
+        g.save();g.translate(-77,0);chika(g,s,assets.chika,aspect*.68,reduced,false);g.restore();
+        mumuActor(g,s,assets.mumu,aspect*.69,false,944,.82);
+        voxActor(g,s,assets.vox,aspect*.69,false,1030,.86);
+      } else {
+        g.save(); g.translate(-62,0); chika(g,s,assets.chika,aspect*.76,reduced,false);g.restore();
+        mumuActor(g,s,assets.mumu,aspect*.76,false,998,.92);
+      }
+    } else if(s.vox) voxActor(g,s,assets.vox,aspect,true);
+    else if(s.mumu) mumuActor(g,s,assets.mumu,aspect,true);
     else chika(g,s,assets.chika,aspect,reduced,true);
     if (!input.intro) riva(g,s,assets,aspect);
     for (const p of s.props) {
@@ -529,7 +607,7 @@ export function createView(canvas) {
       g.rotate(angle);
       polygon(g,[[0,-4],[34,-4],[34,-10],[52,0],[34,10],[34,4],[0,4]],ACID,'#231727',3);
       g.restore();
-      const labels = { boss:s.mumu?'ムム':'チカ', lob:'山なり', roll:'転がす', crowd:'客席', pointer:'照準' };
+      const labels = { boss:s.vox?'ヴォックス':s.mumu?'ムム':'チカ', lob:'山なり', roll:'転がす', crowd:'客席', pointer:'照準' };
       text(g,labels[aimMode(s,input)],candidate.x,candidate.y-48,15,ACID);
     }
     for (let i = particles.length - 1; i >= 0; i--) {

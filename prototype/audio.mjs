@@ -1,4 +1,7 @@
 const cue = {
+  mic:[682,160,.18,'triangle'], voxMic:[274,105,.17,'triangle'],
+  voxOutage:[560,44,.59,'sawtooth'], voxDecision:[410,780,.18,'triangle'],
+  voxCancel:[206,113,.25,'triangle'],
   launch: [1040, 340, .13, 'triangle'],
   wreathRoll: [186, 99, .075, 'triangle'],
   wreath: [250, 96, .21, 'triangle'], silenceBreak: [640, 325, .16, 'sine'],
@@ -101,6 +104,19 @@ export function createSound() {
     effect(event) {
       if (!context || silent || context.state !== 'running') return;
       const name = event.kind === 'kick' || event.kind === 'release' ? event.type : event.kind;
+      if (event.kind === 'voxOrder') {
+        if (event.truth) {
+          tone([392,523,.29,'sine'],.13);
+          tone([523,784,.38,'sine'],.11,.10);
+          audience(false,.40);
+        } else {
+          tone([334,183,.12,'square'],.12);
+          tone([333,155,.10,'triangle'],.14,event.rushed ? .09 : .16);
+          if (event.rushed) tone([286,141,.09,'triangle'],.10,.22);
+        }
+      }
+      if (event.kind==='voxDecision' && event.action==='reverse' && !event.truth) audience(false,.31);
+      if (event.kind==='voxAudienceMic') audience(false,.36);
       if (event.kind === 'mournStart') {
         tone(cue.mourning,.20);
         tone([913,860,1.75,'sine'],.11,.04);
