@@ -1,0 +1,2389 @@
+[
+  {
+    "level": "skilled",
+    "seed": 1,
+    "result": "win",
+    "seconds": 60.39,
+    "heat": 92.07,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 93,
+    "shieldedDamage": 7,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 93,
+    "actions": {
+      "kick": 39,
+      "perfect": 6,
+      "hit": 22,
+      "delivery": 16,
+      "poseAttempts": 333,
+      "pose": 2,
+      "encore": 2,
+      "catch": 1,
+      "toss": 1,
+      "throw": 1,
+      "chain": 2
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 2,
+    "result": "win",
+    "seconds": 66.89,
+    "heat": 80.2,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 90.13,
+    "shieldedDamage": 9.87,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 90.13,
+    "actions": {
+      "kick": 41,
+      "perfect": 8,
+      "hit": 24,
+      "delivery": 20,
+      "poseAttempts": 443,
+      "catch": 2,
+      "toss": 2,
+      "pose": 1,
+      "encore": 2,
+      "chain": 2,
+      "hurt": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 3,
+    "result": "win",
+    "seconds": 63.62,
+    "heat": 76.9,
+    "hp": 0,
+    "windows": 5,
+    "exposedDamage": 93.03,
+    "shieldedDamage": 6.97,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 93.03,
+    "actions": {
+      "kick": 39,
+      "perfect": 7,
+      "hit": 24,
+      "delivery": 16,
+      "poseAttempts": 430,
+      "catch": 1,
+      "toss": 1,
+      "pose": 2,
+      "encore": 2,
+      "chain": 2
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 4,
+    "result": "win",
+    "seconds": 63.14,
+    "heat": 68.78,
+    "hp": 0,
+    "windows": 5,
+    "exposedDamage": 90.66,
+    "shieldedDamage": 9.34,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 90.66,
+    "actions": {
+      "kick": 37,
+      "perfect": 7,
+      "hit": 24,
+      "delivery": 15,
+      "poseAttempts": 403,
+      "catch": 1,
+      "toss": 1,
+      "pose": 2,
+      "encore": 2,
+      "chain": 3,
+      "hurt": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 5,
+    "result": "win",
+    "seconds": 64.14,
+    "heat": 80.6,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 89.32,
+    "shieldedDamage": 10.68,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 89.32,
+    "actions": {
+      "kick": 40,
+      "perfect": 7,
+      "hit": 24,
+      "delivery": 17,
+      "poseAttempts": 410,
+      "catch": 1,
+      "toss": 1,
+      "pose": 1,
+      "encore": 2,
+      "chain": 3
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 13,
+    "result": "win",
+    "seconds": 63.45,
+    "heat": 80.86,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 95.67,
+    "shieldedDamage": 4.33,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 95.67,
+    "actions": {
+      "kick": 39,
+      "perfect": 8,
+      "hit": 23,
+      "delivery": 18,
+      "poseAttempts": 373,
+      "catch": 1,
+      "toss": 1,
+      "pose": 2,
+      "encore": 2,
+      "chain": 3
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 42,
+    "result": "win",
+    "seconds": 56.2,
+    "heat": 64.64,
+    "hp": 0,
+    "windows": 5,
+    "exposedDamage": 93.55,
+    "shieldedDamage": 6.45,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 93.55,
+    "actions": {
+      "kick": 35,
+      "perfect": 7,
+      "hit": 21,
+      "delivery": 14,
+      "poseAttempts": 328,
+      "pose": 2,
+      "encore": 2,
+      "chain": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 90,
+    "result": "win",
+    "seconds": 63.39,
+    "heat": 67.17,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 95.67,
+    "shieldedDamage": 4.33,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 95.67,
+    "actions": {
+      "kick": 38,
+      "perfect": 7,
+      "hit": 23,
+      "delivery": 14,
+      "poseAttempts": 307,
+      "catch": 1,
+      "toss": 1,
+      "pose": 3,
+      "encore": 3,
+      "chain": 1
+    }
+  },
+  {
+    "level": "skilled",
+    "seed": 2026,
+    "result": "win",
+    "seconds": 59.44,
+    "heat": 91.87,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 93.81,
+    "shieldedDamage": 6.19,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": 2.34
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.84,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.24
+      }
+    ],
+    "exposedPercent": 93.81,
+    "actions": {
+      "kick": 38,
+      "perfect": 4,
+      "hit": 23,
+      "delivery": 17,
+      "poseAttempts": 336,
+      "pose": 2,
+      "encore": 2,
+      "catch": 1,
+      "toss": 1,
+      "chain": 5
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 1,
+    "result": "win",
+    "seconds": 73.9,
+    "heat": 79.28,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 99.45,
+    "shieldedDamage": 0.55,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 99.45,
+    "actions": {
+      "hurt": 15,
+      "kick": 34,
+      "delivery": 16,
+      "hit": 23,
+      "poseAttempts": 33,
+      "pose": 2,
+      "perfect": 5,
+      "catch": 2,
+      "toss": 2,
+      "chain": 4,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 2,
+    "result": "win",
+    "seconds": 78.88,
+    "heat": 79.25,
+    "hp": 0,
+    "windows": 7,
+    "exposedDamage": 99.45,
+    "shieldedDamage": 0.55,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 99.45,
+    "actions": {
+      "hurt": 12,
+      "kick": 36,
+      "delivery": 15,
+      "hit": 23,
+      "poseAttempts": 38,
+      "pose": 4,
+      "perfect": 3,
+      "chain": 4,
+      "encore": 2,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 3,
+    "result": "win",
+    "seconds": 75.09,
+    "heat": 80.17,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 95.64,
+    "shieldedDamage": 4.36,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 95.64,
+    "actions": {
+      "hurt": 11,
+      "kick": 36,
+      "delivery": 10,
+      "hit": 25,
+      "poseAttempts": 31,
+      "pose": 4,
+      "perfect": 2,
+      "chain": 4,
+      "encore": 2
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 4,
+    "result": "win",
+    "seconds": 60.19,
+    "heat": 82.33,
+    "hp": 0,
+    "windows": 5,
+    "exposedDamage": 100,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 100,
+    "actions": {
+      "hurt": 9,
+      "kick": 30,
+      "delivery": 10,
+      "hit": 21,
+      "poseAttempts": 26,
+      "pose": 3,
+      "perfect": 5,
+      "encore": 1,
+      "chain": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 5,
+    "result": "win",
+    "seconds": 69.06,
+    "heat": 95.52,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 99.45,
+    "shieldedDamage": 0.55,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 99.45,
+    "actions": {
+      "hurt": 11,
+      "kick": 36,
+      "delivery": 12,
+      "hit": 22,
+      "poseAttempts": 33,
+      "pose": 5,
+      "perfect": 4,
+      "chain": 3,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 13,
+    "result": "win",
+    "seconds": 72.68,
+    "heat": 88.76,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 95.77,
+    "shieldedDamage": 4.24,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 95.77,
+    "actions": {
+      "hurt": 9,
+      "kick": 39,
+      "delivery": 14,
+      "hit": 25,
+      "poseAttempts": 32,
+      "pose": 2,
+      "perfect": 6,
+      "chain": 1,
+      "encore": 1,
+      "catch": 1,
+      "toss": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 42,
+    "result": "win",
+    "seconds": 89.14,
+    "heat": 82.9,
+    "hp": 0,
+    "windows": 8,
+    "exposedDamage": 97.88,
+    "shieldedDamage": 2.12,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 97.88,
+    "actions": {
+      "hurt": 16,
+      "kick": 37,
+      "delivery": 16,
+      "hit": 26,
+      "poseAttempts": 35,
+      "pose": 3,
+      "perfect": 6,
+      "catch": 2,
+      "toss": 2,
+      "chain": 5,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 90,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 70.62,
+    "hp": 22.52,
+    "windows": 6,
+    "exposedDamage": 72.45,
+    "shieldedDamage": 5.03,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 93.51,
+    "actions": {
+      "hurt": 16,
+      "kick": 40,
+      "delivery": 18,
+      "hit": 24,
+      "poseAttempts": 53,
+      "perfect": 8,
+      "catch": 1,
+      "toss": 1,
+      "pose": 1,
+      "chain": 3
+    }
+  },
+  {
+    "level": "delay250",
+    "seed": 2026,
+    "result": "win",
+    "seconds": 86.17,
+    "heat": 83.23,
+    "hp": 0,
+    "windows": 7,
+    "exposedDamage": 100,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 2.93,
+        "successAfterSeconds": 2.93
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.48
+      }
+    ],
+    "exposedPercent": 100,
+    "actions": {
+      "hurt": 15,
+      "kick": 40,
+      "delivery": 19,
+      "hit": 22,
+      "poseAttempts": 39,
+      "perfect": 4,
+      "pose": 3,
+      "chain": 2,
+      "encore": 1,
+      "catch": 1,
+      "toss": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 1,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 84.49,
+    "hp": 52.47,
+    "windows": 5,
+    "exposedDamage": 47.53,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 100,
+    "actions": {
+      "hurt": 15,
+      "kick": 27,
+      "hit": 14,
+      "delivery": 15,
+      "catch": 1,
+      "toss": 1,
+      "perfect": 2,
+      "chain": 3
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 2,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 23.87,
+    "windows": 5,
+    "exposedDamage": 67.7,
+    "shieldedDamage": 8.43,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 88.93,
+    "actions": {
+      "hurt": 13,
+      "kick": 34,
+      "hit": 23,
+      "delivery": 15,
+      "catch": 3,
+      "toss": 3,
+      "perfect": 2,
+      "chain": 4
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 3,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 67.88,
+    "hp": 49.28,
+    "windows": 5,
+    "exposedDamage": 48.85,
+    "shieldedDamage": 1.86,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 96.33,
+    "actions": {
+      "hurt": 16,
+      "kick": 28,
+      "hit": 16,
+      "delivery": 14,
+      "catch": 2,
+      "toss": 2,
+      "perfect": 1,
+      "chain": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 4,
+    "result": "win",
+    "seconds": 86.78,
+    "heat": 78.35,
+    "hp": 0,
+    "windows": 6,
+    "exposedDamage": 98.89,
+    "shieldedDamage": 1.11,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 98.89,
+    "actions": {
+      "hurt": 12,
+      "kick": 36,
+      "hit": 23,
+      "delivery": 18,
+      "catch": 2,
+      "toss": 2,
+      "chain": 5,
+      "perfect": 2,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 5,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 51.06,
+    "hp": 41.38,
+    "windows": 5,
+    "exposedDamage": 58.62,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 100,
+    "actions": {
+      "hurt": 17,
+      "kick": 30,
+      "hit": 17,
+      "delivery": 16,
+      "catch": 3,
+      "toss": 3,
+      "perfect": 1,
+      "chain": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 13,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 74.07,
+    "hp": 59.37,
+    "windows": 5,
+    "exposedDamage": 38.46,
+    "shieldedDamage": 2.17,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 94.66,
+    "actions": {
+      "hurt": 14,
+      "kick": 29,
+      "hit": 15,
+      "delivery": 16,
+      "catch": 1,
+      "toss": 1,
+      "perfect": 1,
+      "chain": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 42,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 60.31,
+    "hp": 20.05,
+    "windows": 5,
+    "exposedDamage": 75.9,
+    "shieldedDamage": 4.04,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 94.94,
+    "actions": {
+      "hurt": 15,
+      "kick": 32,
+      "hit": 21,
+      "delivery": 16,
+      "catch": 4,
+      "toss": 4,
+      "perfect": 3,
+      "chain": 2,
+      "throw": 1,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 90,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 90.74,
+    "hp": 6.23,
+    "windows": 6,
+    "exposedDamage": 86.56,
+    "shieldedDamage": 7.2,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 92.32,
+    "actions": {
+      "hurt": 15,
+      "kick": 28,
+      "hit": 19,
+      "perfect": 2,
+      "delivery": 16,
+      "chain": 11,
+      "catch": 1,
+      "toss": 1,
+      "throw": 1,
+      "encore": 1
+    }
+  },
+  {
+    "level": "delay400NoPose",
+    "seed": 2026,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 72.73,
+    "hp": 25.46,
+    "windows": 5,
+    "exposedDamage": 73.98,
+    "shieldedDamage": 0.55,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.65
+      }
+    ],
+    "exposedPercent": 99.26,
+    "actions": {
+      "hurt": 17,
+      "kick": 27,
+      "hit": 14,
+      "perfect": 3,
+      "delivery": 18,
+      "chain": 5,
+      "catch": 2,
+      "toss": 2,
+      "throw": 1,
+      "encore": 1
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 1,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 11.39,
+    "windows": 6,
+    "exposedDamage": 64.97,
+    "shieldedDamage": 23.64,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 73.32,
+    "actions": {
+      "hurt": 7,
+      "kick": 40,
+      "hit": 41,
+      "chain": 9,
+      "perfect": 3,
+      "delivery": 5
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 2,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 77.78,
+    "hp": 45.43,
+    "windows": 5,
+    "exposedDamage": 34.05,
+    "shieldedDamage": 20.52,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 62.39,
+    "actions": {
+      "hurt": 12,
+      "kick": 36,
+      "hit": 35,
+      "chain": 8,
+      "perfect": 4,
+      "delivery": 6
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 3,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 87.58,
+    "hp": 3.28,
+    "windows": 6,
+    "exposedDamage": 66.88,
+    "shieldedDamage": 29.84,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 69.15,
+    "actions": {
+      "hurt": 6,
+      "kick": 38,
+      "hit": 43,
+      "chain": 15,
+      "perfect": 5,
+      "delivery": 4
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 4,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 6.97,
+    "windows": 5,
+    "exposedDamage": 74.64,
+    "shieldedDamage": 18.39,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 80.23,
+    "actions": {
+      "hurt": 10,
+      "kick": 34,
+      "hit": 39,
+      "chain": 11,
+      "perfect": 4,
+      "delivery": 5
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 5,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 93.15,
+    "hp": 29.99,
+    "windows": 5,
+    "exposedDamage": 46.13,
+    "shieldedDamage": 23.88,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 65.89,
+    "actions": {
+      "hurt": 10,
+      "kick": 37,
+      "hit": 36,
+      "chain": 8,
+      "perfect": 3,
+      "delivery": 8
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 13,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 90.7,
+    "hp": 23.04,
+    "windows": 5,
+    "exposedDamage": 59.08,
+    "shieldedDamage": 17.88,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 76.77,
+    "actions": {
+      "hurt": 10,
+      "kick": 33,
+      "hit": 34,
+      "chain": 10,
+      "perfect": 3,
+      "delivery": 6
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 42,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 23.47,
+    "windows": 6,
+    "exposedDamage": 54.53,
+    "shieldedDamage": 22,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 71.26,
+    "actions": {
+      "hurt": 8,
+      "kick": 34,
+      "hit": 35,
+      "chain": 10,
+      "perfect": 5,
+      "delivery": 7
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 90,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 95.14,
+    "hp": 58.89,
+    "windows": 4,
+    "exposedDamage": 17.31,
+    "shieldedDamage": 23.8,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 42.1,
+    "actions": {
+      "hurt": 9,
+      "kick": 40,
+      "hit": 35,
+      "perfect": 4,
+      "chain": 6,
+      "delivery": 9
+    }
+  },
+  {
+    "level": "kickSpam",
+    "seed": 2026,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 84.13,
+    "hp": 46.24,
+    "windows": 4,
+    "exposedDamage": 32.18,
+    "shieldedDamage": 21.57,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 5.1,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": 1.08
+      }
+    ],
+    "exposedPercent": 59.87,
+    "actions": {
+      "hurt": 8,
+      "kick": 36,
+      "hit": 38,
+      "perfect": 5,
+      "chain": 9,
+      "delivery": 6
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 1,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 2,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 3,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 4,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 5,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 13,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 42,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 380,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 90,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 355,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "poseSpam",
+    "seed": 2026,
+    "result": "hype",
+    "seconds": 31.88,
+    "heat": 0,
+    "hp": 100,
+    "windows": 1,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 0.8,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "poseAttempts": 355,
+      "hurt": 10,
+      "pose": 4
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 1,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 54,
+      "perfect": 16,
+      "delivery": 55,
+      "catch": 1,
+      "toss": 1
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 2,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 52,
+      "perfect": 15,
+      "delivery": 54,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 3,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 53,
+      "perfect": 16,
+      "delivery": 55,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 4,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 52,
+      "perfect": 14,
+      "delivery": 54,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 5,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 54,
+      "perfect": 14,
+      "delivery": 56,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 13,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 52,
+      "perfect": 15,
+      "delivery": 54,
+      "catch": 2,
+      "toss": 2,
+      "hurt": 1
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 42,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 52,
+      "perfect": 14,
+      "delivery": 54,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 90,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 55,
+      "perfect": 14,
+      "delivery": 57,
+      "catch": 2,
+      "toss": 2
+    }
+  },
+  {
+    "level": "deliveryOnly",
+    "seed": 2026,
+    "result": "timeout",
+    "seconds": 90,
+    "heat": 100,
+    "hp": 100,
+    "windows": 7,
+    "exposedDamage": 0,
+    "shieldedDamage": 0,
+    "lesson": [
+      {
+        "id": "shield",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 3.81,
+        "successAfterSeconds": null
+      },
+      {
+        "id": "delivery",
+        "outcome": "passed",
+        "rounds": 1,
+        "seconds": 4.57,
+        "successAfterSeconds": 2.83
+      },
+      {
+        "id": "mourning",
+        "outcome": "skipped",
+        "rounds": 1,
+        "seconds": 6.01,
+        "successAfterSeconds": null
+      }
+    ],
+    "exposedPercent": 0,
+    "actions": {
+      "kick": 54,
+      "perfect": 14,
+      "delivery": 55,
+      "catch": 1,
+      "toss": 1
+    }
+  }
+]

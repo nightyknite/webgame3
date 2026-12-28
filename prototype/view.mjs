@@ -1,3 +1,4 @@
+import { MUMU, mournRemaining } from './mumu.mjs';
 import { FIELD as F, PROPS } from './data.mjs';
 import { GUARD_LIMIT, isGuarding, poseCharge, aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
 
@@ -111,7 +112,17 @@ function propShape(g, type, x, y, angle = 0, scale = 1, hot = false) {
   g.translate(x, y);
   g.rotate(angle);
   g.scale(scale, scale);
-  if (type === 'knife') {
+  if (type === 'wreath') {
+    ellipse(g,0,0,24,24,null,'#242322');
+    g.lineWidth=13; ellipse(g,0,0,19,19,null,'#344b35');
+    for (let i=0;i<12;i++) {
+      const a=i*Math.PI/6;
+      const cx=20*Math.cos(a), cy=20*Math.sin(a);
+      ellipse(g,cx,cy,7,5,i%2 ? '#b2df7a' : '#48694c');
+      if (i%3===0) ellipse(g,cx,cy,4,4,'#f3c3e9','#5e4663');
+    }
+    polygon(g,[[-5,-18],[-17,-30],[0,-25],[12,-29],[6,-17],[9,-9],[-4,-13]],'#f3d884','#593752',2);
+  } else if (type === 'knife') {
     polygon(g, [[-28,-7],[-12,-7],[-10,-12],[-5,-11],[-2,-7],[29,-7],[23,2],[11,8],[-5,8],[-8,13],[-13,11],[-14,7],[-28,7]],
       '#24141e', '#fff1c2', 2.8);
     polygon(g, [[-8,-6],[28,-6],[22,1],[9,7],[-8,6]], '#fff5e0');
@@ -177,12 +188,12 @@ function rig(g, s, reduced) {
   }
 }
 
-function targetDais(g, boss) {
+function targetDais(g, boss, label) {
   polygon(g, [[756,470],[796,449],[1017,449],[1050,470],[1050,503],[756,503]], '#331b2c','#1d1222',5);
   polygon(g, [[756,470],[796,449],[1017,449],[1050,470]], '#b57968','#1d1222',3);
   g.fillStyle = '#842a43'; g.fillRect(760,473,286,23);
   for (const x of [776, 793, 1011, 1028]) ellipse(g,x,485,4,5,'#ffc785');
-  text(g, 'CHIKA', 904,492,17,'#ffe2ba','center',true);
+  text(g, label, 904,492,17,'#ffe2ba','center',true);
   ellipse(g, boss.x, 464, 49, 7, '#20111d81');
 }
 
@@ -235,6 +246,56 @@ function chika(g, s, img, aspect, reduced, playing) {
     const y = s.blade ? 166 : 164;
     star(g,b.x,y-5,8+wind*7,color);
     text(g,b.tell.type === 'fake' ? '…' : b.tell.high ? '頭上狙い' : '!',b.x+23,y,25,color);
+  }
+}
+
+function coffin(g,x,y,angle) {
+  g.save(); g.translate(x,y); g.rotate(angle);
+  const shape=[[-31,-71],[30,-71],[43,-42],[32,48],[18,70],[-22,70],[-35,46],[-43,-40]];
+  polygon(g,shape,'#493053','#e8c989',5);
+  polygon(g,[[-25,-62],[25,-62],[34,-36],[25,43],[15,61],[-17,61],[-29,42],[-35,-36]],
+    '#644472','#24192e',3);
+  polygon(g,[[-25,-59],[-12,-61],[-8,56],[-17,61],[-28,41]],'#97719b77');
+  for (const y of [-47,35]) {
+    g.fillStyle='#30243b'; g.fillRect(-36,y,72,11);
+    for (const x of [-26,26]) ellipse(g,x,y+5,3,3,'#edda97');
+  }
+  polygon(g,[[0,-32],[19,-9],[0,20],[-19,-9]],'#a8798a','#e5ca90',3);
+  star(g,0,-8,10,'#f1d998');
+  g.restore();
+}
+
+function mumuActor(g,s,img,aspect,playing,x=s.boss.x,scale=1) {
+  const remaining=mournRemaining(s);
+  const moving=Math.abs(s.boss.x-s.boss.goal)>1;
+  g.save(); g.translate(x,464+(remaining?8:0)-(moving?Math.abs(Math.sin(s.time*12))*5:0));
+  g.scale(aspect*scale,scale);
+  if (remaining) {
+    g.rotate(-.19); g.scale(1,.86);
+  }
+  actor(g,img,249);
+  g.restore();
+  if (playing) {
+    if (remaining) coffin(g,x-81,451,-1.43);
+    else coffin(g,x-54,389,-.14+(s.boss.tell?.progress??0)*.16);
+    if (!remaining && s.boss.tell) {
+      const color=PROPS[s.boss.tell.type].color;
+      const sx=s.boss.tell.crowd ? 92 : x+32;
+      propShape(g,s.boss.tell.type,sx,246,-.16,1.10);
+      star(g,sx-25,254,9,color);
+    }
+    if (s.boss.release && !remaining) star(g,x-103,337,16,'#ffedd0');
+
+    const y=183;
+    g.fillStyle='#21192eea';g.fillRect(x-89,y-25,178,50);
+    g.strokeStyle=remaining?'#ffe297':'#b98fd0';g.lineWidth=2;g.strokeRect(x-89,y-25,178,50);
+    const label=remaining ? '黙祷　'+(Math.ceil(remaining*10)/10).toFixed(1)+'秒' : '静寂　'+s.mumu.silence+' / '+MUMU.silence;
+    text(g,label,x,y-4,20,remaining?'#fff0b9':'#f0d3fe');
+    for(let i=0;i<MUMU.silence;i++){
+      const left=x-74+i*30;
+      polygon(g,[[left+3,y+5],[left+27,y+5],[left+24,y+16],[left,y+16]],
+        i<s.mumu.silence?'#dfb0f5':'#493750','#b48cbd',1);
+    }
   }
 }
 
@@ -318,7 +379,8 @@ function audience(g, s, reduced) {
       const x = i * (row ? 68 : 49) + (row ? 4 : -18);
       const near = Math.abs(x-s.player.x);
       const excitement = near < 290 ? charge * (1-near/290) : 0;
-      const amplitude = reduced ? 2 : (s.hype > 72 ? 21 : s.hype > 30 ? 5 : 2) + excitement*25;
+      const idle = s.hype > 72 ? 21 : s.hype > 30 ? 5 : 2;
+      const amplitude = reduced ? 2 : idle*(s.mumu && !mournRemaining(s) ? .58 : 1) + excitement*25;
       const lift = Math.max(0, Math.sin(s.time * (s.hype > 72 ? 9 : 3) + i * 1.813 + row)) * amplitude;
       const size = ((i * 37) % 12) + (row ? 16 : 11);
       const y = (row ? 600 : 573) - lift - ((i * 11) % 13);
@@ -341,12 +403,12 @@ function audience(g, s, reduced) {
 
 const LABELS = { hit: 'チカに命中', delivery: '観客へ配達', chain: '連鎖', catch: 'キャッチ', throw: 'キャッチ投げ',
   pose: '決めポーズ', dodge: 'ギリギリ回避', perfect: 'PERFECT', rig: '落刃コンボ', encore: 'ENCORE!', bored: '観客が飽きてきた', hurt: '被弾' };
-const bursts = new Set(['kick','bossHit','sweep','explode','blade','perfect','delivery','chain','pose','encore','hurt','dodge','catch','fuse']);
+const bursts = new Set(['silenceBreak','offering','mournStart','kick','bossHit','sweep','explode','blade','perfect','delivery','chain','pose','encore','hurt','dodge','catch','fuse']);
 
 export function createView(canvas) {
   const g = canvas.getContext('2d', { alpha: false });
   const background = backdrop();
-  const assets = { riva: asset('riva'), kick: asset('riva-kick'), chika: asset('chika') };
+  const assets = { riva: asset('riva'), kick: asset('riva-kick'), chika: asset('chika'), mumu:asset('mumu') };
   const particles = [];
   const captions = [];
   let shake = 0;
@@ -355,10 +417,12 @@ export function createView(canvas) {
 
   function notify(e, reduced) {
     const reducedHit = e.kind === 'bossHit' && e.guardScale < 1;
-    const label = reducedHit ? '見切り・返球' + Math.round(e.guardScale*100) + '%  −' + e.amount.toFixed(1) + 'pt'
+    const label = e.kind === 'silenceBreak' ? '静寂 −'+e.amount
+      : e.kind==='bossHit' && e.mumu && e.exposed ? '好機・返球150%  −'+e.amount.toFixed(1)+'pt'
+      : reducedHit ? (e.mumu ? '盾・返球' : '見切り・返球') + Math.round(e.guardScale*100) + '%  −' + e.amount.toFixed(1) + 'pt'
       : e.kind === 'hit' && e.guardScale < 1 ? null : LABELS[e.kind];
     if (label) {
-      const bossCaption = reducedHit || e.kind === 'hit' || e.kind === 'throw';
+      const bossCaption = reducedHit || e.exposed || e.kind === 'hit' || e.kind === 'throw';
       if (bossCaption) {
         const previous = captions.findIndex(caption=>caption.bossCaption);
         if (previous!==-1) captions.splice(previous,1);
@@ -393,6 +457,16 @@ export function createView(canvas) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     g.setTransform(w/W,0,0,h/H,0,0);
     g.drawImage(background,0,0);
+    if (s.mumu) {
+      g.fillStyle='#322f6043';g.fillRect(0,0,W,H);
+      if (mournRemaining(s)>0) {
+        const x=s.boss.x;
+        const glow=g.createLinearGradient(x,70,x,465);
+        glow.addColorStop(0,'#fff0bd08');glow.addColorStop(1,'#ffe3a964');
+        polygon(g,[[x-75,69],[x-148,469],[x+123,469],[x-25,69]],glow);
+        ellipse(g,x-12,466,123,19,'#ffe7ac39','#ffe1a3');
+      }
+    }
     g.save();
     if (!reduced && shake) g.translate(Math.sin(elapsed*119)*shake,Math.cos(elapsed*106)*shake*.54);
     const pose = poseCharge(s);
@@ -416,7 +490,7 @@ export function createView(canvas) {
       star(g,x,FLOOR-21,8,'#ff8da8');
     }
     rig(g,s,reduced);
-    targetDais(g,s.boss);
+    targetDais(g,s.boss,input.intro ? 'CHIKA  /  MUMU' : s.mumu ? 'MUMU' : 'CHIKA');
     for (const prop of s.props) {
       const altitude = Math.max(0,FLOOR-prop.y);
       const rx = PROPS[prop.type].radius*(1.1+altitude/850);
@@ -426,7 +500,11 @@ export function createView(canvas) {
     polygon(g,[[18,476],[70,476],[95,518],[7,524]],'#6b2b4b','#27162d',4);
     text(g,'◀ 客席',51,503,18,'#ffd9a1');
     const aspect = Math.max(1,Math.min(1.52,(h/H)/(w/W)));
-    chika(g,s,assets.chika,aspect,reduced,!input.intro);
+    if (input.intro) {
+      g.save(); g.translate(-62,0); chika(g,s,assets.chika,aspect*.76,reduced,false);g.restore();
+      mumuActor(g,s,assets.mumu,aspect*.76,false,998,.92);
+    } else if(s.mumu) mumuActor(g,s,assets.mumu,aspect,true);
+    else chika(g,s,assets.chika,aspect,reduced,true);
     if (!input.intro) riva(g,s,assets,aspect);
     for (const p of s.props) {
       if (p.type === 'knife' && !p.grounded && Math.abs(p.vx) > 180) {
@@ -451,7 +529,7 @@ export function createView(canvas) {
       g.rotate(angle);
       polygon(g,[[0,-4],[34,-4],[34,-10],[52,0],[34,10],[34,4],[0,4]],ACID,'#231727',3);
       g.restore();
-      const labels = { boss:'チカ', lob:'山なり', roll:'転がす', crowd:'客席', pointer:'照準' };
+      const labels = { boss:s.mumu?'ムム':'チカ', lob:'山なり', roll:'転がす', crowd:'客席', pointer:'照準' };
       text(g,labels[aimMode(s,input)],candidate.x,candidate.y-48,15,ACID);
     }
     for (let i = particles.length - 1; i >= 0; i--) {

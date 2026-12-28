@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140e18">
-<title>断頭台のアンコール｜チカ戦</title>
+<title>断頭台のアンコール｜チカ戦・ムム戦プレビュー</title>
 <link rel="stylesheet" href="show.css">
 </head>
 <body>
@@ -26,13 +26,13 @@
     </div>
     <div class="clock"><span>残り時間</span><strong id="clock">90.0</strong></div>
     <div class="gauge boss">
-      <div class="meter-title"><span><b>チカ</b>の余裕</span><strong id="hp">100%</strong></div>
+      <div class="meter-title"><span><b id="boss-name">チカ</b>の余裕</span><strong id="hp">100%</strong></div>
       <div class="track"><div id="hp-fill"></div></div>
       <div class="small" id="phase">I　狙い撃ち</div>
     </div>
   </section>
   <section class="stage" aria-label="舞台">
-    <canvas id="stage" width="1120" height="640" aria-label="リヴァとチカの対戦舞台"></canvas>
+    <canvas id="stage" width="1120" height="640" aria-label="リヴァの対戦舞台"></canvas>
     <div class="stage-top">
       <div id="request" hidden><span>観客リクエスト</span><strong></strong><small></small></div>
       <div id="attack" hidden></div>
@@ -45,10 +45,14 @@
     <div id="overlay" class="overlay">
       <article id="intro" class="intro">
         <div class="intro-copy">
-          <div class="eyebrow"><i></i> 90秒のボス対戦</div>
+          <div class="eyebrow"><i></i> 90秒のボス対戦 ／ プレビュー</div>
           <h1>断頭台<span>の</span><br><em>アンコール</em></h1>
-          <p>小道具を蹴り返し、チカの余裕を削れ。<br>熱狂が尽きれば、ショーはそこでおしまい。</p>
-          <button id="start" class="primary">チカ戦を始める <span>↗</span></button>
+          <p>二人のボスから一戦を選ぶ。制限時間は90秒。</p>
+          <div class="battle-picker" aria-label="対戦相手">
+            <button id="start" class="primary"><strong>チカ戦</strong><small>狙いを変えて反撃</small></button>
+            <button id="start-mumu" class="primary"><strong>ムム戦</strong><small>静寂を崩して攻める</small></button>
+          </div>
+          <p class="preview-note">ムム戦はプレビュー限定。ヴォックス戦は今後追加予定。</p>
         </div>
         <img class="intro-riva" src="assets/riva-kick.webp" alt="キックを繰り出すリヴァ">
       </article>
@@ -56,6 +60,7 @@
         <h2>一時停止</h2>
         <button id="resume" class="primary">再開</button>
         <button id="pause-retry">同じシードで再戦</button>
+        <button data-title>対戦相手を選ぶ</button>
       </article>
       <article id="result" class="dialog" hidden aria-live="polite">
         <div id="verdict" class="eyebrow"></div>
@@ -69,6 +74,7 @@
           <button id="retry" class="primary">もう一度</button>
           <button id="same">同じシード</button>
           <button id="copy-log">ログをコピー</button>
+          <button data-title>対戦相手を選ぶ</button>
         </div>
       </article>
     </div>

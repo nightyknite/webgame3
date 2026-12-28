@@ -1,5 +1,8 @@
 const cue = {
   launch: [1040, 340, .13, 'triangle'],
+  wreathRoll: [186, 99, .075, 'triangle'],
+  wreath: [250, 96, .21, 'triangle'], silenceBreak: [640, 325, .16, 'sine'],
+  shield: [355, 145, .14, 'triangle'], mourning: [614, 580, 1.12, 'sine'],
   knife: [1470, 220, .12, 'triangle'], flower: [760, 330, .18, 'sine'], bomb: [184, 45, .23, 'triangle'],
   perfect: [440, 1250, .2, 'sine'], catch: [320, 700, .16, 'sine'], toss: [530, 290, .13, 'triangle'],
   fuse: [1150, 780, .055, 'square'], bounce: [146, 61, .09, 'sine'], stick: [490, 180, .09, 'triangle'],
@@ -85,12 +88,12 @@ export function createSound() {
       track.play().catch(() => {});
     },
     pause() { active = false; track?.pause(); },
-    update(hype) {
+    update(hype, mourning = false) {
       if (!active || !context) return;
       const at = context.currentTime;
       filter.frequency.setTargetAtTime(1650 + 12200 * (hype / 100) ** 2,at,.19);
-      musicGain.gain.setTargetAtTime(.28 + hype * .0046,at,.19);
-      if (!silent && hype < 26 && at > nextChatter) {
+      musicGain.gain.setTargetAtTime((.28 + hype * .0046)*(mourning ? .55 : 1),at,.19);
+      if (!silent && !mourning && hype < 26 && at > nextChatter) {
         audience(true,.19);
         nextChatter = at + 4.5;
       }
@@ -98,8 +101,14 @@ export function createSound() {
     effect(event) {
       if (!context || silent || context.state !== 'running') return;
       const name = event.kind === 'kick' || event.kind === 'release' ? event.type : event.kind;
+      if (event.kind === 'mournStart') {
+        tone(cue.mourning,.20);
+        tone([913,860,1.75,'sine'],.11,.04);
+        tone([1230,1155,.55,'triangle'],.07);
+      }
+      if (event.kind === 'bossHit' && event.mumu && !event.exposed) tone(cue.shield,.15);
       if (event.kind === 'release') tone(cue.launch,.11);
-      if (cue[name]) tone(cue[name],name === 'fuse' ? .043 : event.kind === 'release' ? .055 : .22);
+      if (cue[name]) tone(cue[name],name === 'fuse' || name === 'wreathRoll' ? .043 : event.kind === 'release' ? .055 : .22);
       if (['delivery','pose','encore','chain','request'].includes(event.kind)) audience(false,event.kind === 'encore' ? .33 : .23);
       if (event.kind === 'hurt') audience(true,.19);
     },

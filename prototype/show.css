@@ -139,3 +139,13 @@ kbd{color:var(--paper);background:#251824;border:1px solid var(--line);padding:2
   #heat-protection{font-size:8px}
   #pose-key{min-width:2em}
 }
+.battle-picker{display:flex;flex-wrap:wrap;gap:9px}
+.battle-picker button{text-align:left;padding:.65em 1em}
+.battle-picker strong,.battle-picker small{display:block}
+.battle-picker small{font-size:.72em;margin-top:2px}
+.battle-picker #start-mumu{background:#e7bcfb;box-shadow:4px 4px #694b93}
+.intro .preview-note{color:#e6cbdc;font-size:clamp(10px,1.15cqw,14px);margin:.9em 0 0}
+body[data-encounter=mumu] .boss .track div{background:#dcb0fa}
+body[data-encounter=mumu] .boss .meter-title strong,body[data-encounter=mumu] .boss .small{color:#e7c1ff}
+.prompt[data-tone=mourning]{background:#251c38f5;border-color:#ffe7a7;color:#fff1be}
+@media(max-width:670px){.battle-picker button{padding:.55em .65em}.intro-riva{bottom:9%;max-height:42%}}
