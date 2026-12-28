@@ -83,3 +83,38 @@ kbd{color:var(--paper);background:#251824;border:1px solid var(--line);padding:2
 @media (max-width:670px) and (min-height:665px) and (pointer:coarse){
   .theatre{justify-content:center;padding-block:12px}
 }
+
+#heat-protection{font-size:.76em;color:#f1d49f;letter-spacing:0}
+.overlay:not(.modal){background:linear-gradient(90deg,#140e18ed,#140e18d4 34%,#140e1840 74%,#140e1818)}
+.intro{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:4%;padding:4% 7%}
+.intro-copy{position:relative;z-index:1}
+.intro-riva{display:block;width:100%;max-width:440px;height:min(39cqw,420px);object-fit:contain;justify-self:center;filter:drop-shadow(4px 7px 0 #230d24) drop-shadow(0 0 20px #f58d744e)}
+.guard-help{position:absolute;top:23%;left:50%;translate:-50% 0;width:max-content;max-width:89%;border:1px solid #ff9cd3;background:#25122af2;color:#ffe3f0;box-shadow:3px 3px #130e17;padding:.55em .74em;font-weight:850;text-align:center;font-size:clamp(11px,1.55cqw,16px);pointer-events:none}
+.prompt.retry{border-color:var(--acid);color:var(--acid)}
+.touch-ready{bottom:18%;pointer-events:auto;z-index:1}
+#result-log{display:block;width:100%;height:4.6em;margin:.4em auto;background:var(--ink);color:var(--paper);resize:vertical}
+#copy-status{color:var(--acid)}
+.touch-guide{max-width:80%}
+.touch{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.touch #touch-kick small{display:block;font-size:9px;color:#483820}
+@media (max-width:670px){
+  .intro{gap:2%;padding:4% 5%}
+  .intro-riva{height:min(58cqw,285px)}
+  h1{font-size:clamp(29px,8.5cqw,67px)}
+  .prompt{max-width:95%;white-space:normal;text-align:center;width:max-content}
+  .dialog-actions button{font-size:12px}
+}
+@media (max-width:670px) and (pointer:coarse){
+  .theatre{justify-content:flex-start;padding:8px 6px 12px;background:linear-gradient(#1c1222,#100c14 86%)}
+  .mast,.hud,.guide{margin-inline:6px}
+  .stage{height:clamp(278px,55dvh,500px);aspect-ratio:auto}
+  .touch{margin-inline:2px}
+  .touch button{font-size:10px;min-height:57px;touch-action:none}
+  .intro-riva{height:67cqw;align-self:end;margin-bottom:8%}
+  #result-bonus{margin-block:.5em}
+}
+@media (max-width:480px) and (pointer:coarse){
+  .hud{grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr);gap:8px}
+  .gauge .meter-title{gap:4px}
+  .touch-guide{line-height:1.45}
+}

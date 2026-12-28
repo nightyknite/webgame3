@@ -1,4 +1,4 @@
-import { FIELD as F, PROPS, PATTERNS, TRACKING, LESSON, REQUESTS, REWARDS } from './data.mjs';
+import { FIELD as F, BALANCE as B, PROPS, PATTERNS, TRACKING, LESSON, REQUESTS, REWARDS } from './data.mjs';
 
 export const STEP = 1 / 120;
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -8,7 +8,40 @@ const foot = p => F.floor - PROPS[p.type].radius;
 const heightOf = p => F.gravity * PROPS[p.type].gravity;
 export const phaseOf = hp => hp > 66 ? 0 : hp > 33 ? 1 : 2;
 export const multiplier = s => 1 + s.hype / 100 + s.variety * .12;
-export const rankOf = s => s.result !== 'win' ? 'C' : s.score >= 12000 ? 'S' : s.score >= 8000 ? 'A' : 'B';
+export const GUARD_LIMIT = B.guardReduction.length - 1;
+export const isGuarding = s => s.boss.guard >= GUARD_LIMIT;
+
+export function rankOf(s) {
+  if (s.result === 'win') return s.score >= 23000 ? 'S' : s.score >= 19000 ? 'A' : 'B';
+  if (s.boss.hp <= 10 && s.score >= 5500) return 'A';
+  if (s.boss.hp <= 35 && s.score >= 3000) return 'B';
+  return 'C';
+}
+
+export function playtestLog(s) {
+  const round = value => Number(value.toFixed(2));
+  return {
+    seed: s.seed, result: s.result, seconds: round(s.clock), remainingSeconds: round(F.duration - s.clock),
+    heat: round(s.hype), chikaRemainingPercent: round(s.boss.hp), score: s.score,
+    rank: rankOf(s), bonuses: s.bonuses, actions: Object.fromEntries(
+      ['kick','hit','catch','toss','throw','delivery','chain','pose','dash','dodge','perfect','encore','rig','hurt']
+        .map(action => [action,s.stats[action] ?? 0]),
+    ),
+  };
+}
+
+function addScore(s, points) {
+  s.score = Math.min(B.scoreCap, s.score + points);
+}
+
+function settleScore(s) {
+  if (s.result !== 'win') return;
+  s.bonuses = {
+    win: B.winBonus, time: Math.round((F.duration - s.clock) * B.secondBonus),
+    heat: Math.round(s.hype * B.heatBonus),
+  };
+  s.score += s.bonuses.win + s.bonuses.time + s.bonuses.heat;
+}
 
 export function seedRandom(seed) {
   let state = Number(seed) >>> 0;
@@ -22,15 +55,16 @@ export function seedRandom(seed) {
 
 export function createRun(seed = 1) {
   return {
-    seed, random: seedRandom(seed), time: 0, clock: 0, hype: 44, score: 0, variety: 0,
+    seed, random: seedRandom(seed), time: 0, clock: 0, hype: B.startingHeat, score: 0, bonuses: { win: 0, time: 0, heat: 0 }, variety: 0,
     history: [], lastStyle: {}, events: [], props: [], nextId: 1,
     result: null, freeze: 0, slow: 0,
     player: { x: 259, vx: 0, face: 1, dash: 0, dashCooldown: 0, invincible: 0,
       hurt: 0, kick: 0, pose: 0, posing: false, poseDone: false, holding: false,
       receive: 0, kickQueue: 0, catchQueue: 0 },
-    boss: { x: 936, goal: 936, hp: 100, hurt: 0, tell: null, release: 0, guard: 0 },
-    blade: null, pattern: null, patternLog: [], lessonIndex: 0, nextPattern: 10,
-    request: null, nextRequest: 10, requestIndex: -1, stats: {}, anchor: 259, anchoredAt: 0,
+    boss: { x: 936, goal: 936, hp: 100, hurt: 0, tell: null, release: 0, guard: 0, guardUntil: 0, seenGuard: false },
+    blade: null, pattern: null, patternLog: [], nextPattern: 0,
+    lesson: { index: 0, since: 0, retry: false, passed: false, thrown: false, done: false },
+    request: null, nextRequest: Infinity, requestIndex: -1, stats: {}, anchor: 259, anchoredAt: 0,
   };
 }
 
@@ -43,22 +77,59 @@ export function takeEvents(s) {
 
 export function spotlights(s) {
   const t = s.time;
-  if (t < 10) return [{ x: 355 + 30 * Math.sin(t * .54), radius: 109 }];
+  if (!s.lesson.done) return [{ x: 355 + 30 * Math.sin(t * .54), radius: 109 }];
   return [
-    { x: 342 + 157 * Math.sin((t - 10) * .28), radius: 91 },
+    { x: 342 + 157 * Math.sin((t - s.lesson.since) * .28), radius: 91 },
     { x: 756 + 105 * Math.sin(t * .24 + 1), radius: 77 },
   ];
 }
 export const inLight = s => spotlights(s).some(light => Math.abs(light.x - s.player.x) < light.radius);
-export const lessonAt = s => s.time >= 10 ? null : LESSON.findLast(lesson => lesson.at <= s.time);
+export const lessonAt = s => s.lesson.done ? null : LESSON[s.lesson.index];
+export const protectedOpening = s => s.clock < B.protectionSeconds || !s.lesson.done;
+
+function lessonStep(s) {
+  const lesson = s.lesson;
+  const phase = lessonAt(s);
+  if (s.time - lesson.since < phase.duration) return;
+  if (phase.type) s.props = s.props.filter(prop => prop.lesson !== phase.id || prop.owner === 'riva');
+  if (lesson.passed || lesson.retry || phase.id === 'move') {
+    lesson.index++;
+    if (lesson.index === LESSON.length) {
+      lesson.done = true;
+      s.nextPattern = s.time + .4;
+      s.nextRequest = s.time + 3;
+      s.anchor = s.player.x;
+      s.anchoredAt = s.time;
+      emit(s, 'lessonEnd');
+    }
+    lesson.retry = false;
+  } else {
+    lesson.retry = true;
+    emit(s, 'lessonRetry', { id: phase.id });
+  }
+  lesson.since = s.time;
+  lesson.passed = false;
+  lesson.thrown = false;
+}
+
+function passLesson(s, id) {
+  if (lessonAt(s)?.id === id) s.lesson.passed = true;
+}
+
+function heatGain(s, amount) {
+  if (!s.lesson.done) return Math.min(Math.max(0,B.lessonHeatCap-s.hype),amount * B.lessonHeatFactor);
+  if (s.hype >= 70) return amount * B.excessHeatFactor;
+  const easy = Math.min(amount,70-s.hype);
+  return easy + (amount-easy) * B.excessHeatFactor;
+}
 
 function satisfy(s, kind, type) {
   const request = s.request;
   if (!request || request.done) return;
   if (request.id !== kind && !(request.id === 'flower' && kind === 'delivery' && type === 'flower')) return;
   request.done = true;
-  s.score += Math.round(340 * multiplier(s));
-  s.hype = Math.min(100, s.hype + 10);
+  addScore(s,Math.round(340 * multiplier(s)));
+  s.hype = Math.min(100, s.hype + heatGain(s,10));
   emit(s, 'request', { label: request.label });
 }
 
@@ -72,17 +143,19 @@ export function reward(s, kind, type, x = s.player.x, y = F.floor - 82) {
   const factor = kind === 'encore' ? 1 : Math.max(.15, .57 ** repeated) * (fresh ? 1 + distinct * .07 : 1);
   s.history.push({ key, kind, at: s.time });
   s.variety = Math.min(5, new Set(s.history.map(entry => entry.kind)).size - 1);
-  s.hype = clamp(s.hype + gain * factor, 0, 100);
-  s.score += Math.round(points * factor * multiplier(s));
+  const help = kind === 'delivery' && s.hype < B.easyHeatThreshold ? B.comebackDelivery : 0;
+  const earned = Math.min(100-s.hype,heatGain(s,gain * factor + help));
+  s.hype += earned;
+  addScore(s,Math.round(points * factor * multiplier(s)));
   s.stats[kind] = (s.stats[kind] ?? 0) + 1;
-  if (['pose', 'dodge', 'throw', 'encore', 'rig'].includes(kind) && factor > .38) {
-    s.boss.guard = Math.max(0, s.boss.guard - (kind === 'encore' ? 3 : 2));
+  if (B.guardRelief[kind] && factor > .38) {
+    s.boss.guard = Math.max(0, s.boss.guard - B.guardRelief[kind]);
   }
   if (factor < .4 && s.time - (s.lastStyle.bored ?? -4) > 3) {
     emit(s, 'bored', { x, y });
     s.lastStyle.bored = s.time;
   }
-  emit(s, kind, { type, x, y, gain: gain * factor, stale: factor < .4 });
+  emit(s, kind, { type, x, y, gain: earned, stale: factor < .4 });
   satisfy(s, kind, type);
 }
 
@@ -105,7 +178,7 @@ function throwAt(s, action, tutorial = false) {
   const targetY = F.floor - (action.high ? 151 : type === 'bomb' ? 20 : 53);
   const gravity = F.gravity * PROPS[type].gravity;
   addProp(s, type, {
-    x, y, high: action.high, vx: (targetX - x) / flight, vy: (targetY - y) / flight - gravity * flight / 2,
+    x, y, lesson: tutorial ? lessonAt(s).id : null, high: action.high, vx: (targetX - x) / flight, vy: (targetY - y) / flight - gravity * flight / 2,
     fuse: type === 'bomb' ? (s.blade ? 2.9 : 3.24) : Infinity,
   });
   s.boss.release = .23;
@@ -116,9 +189,11 @@ function selectPattern(s) {
   const phase = phaseOf(s.boss.hp);
   const available = PATTERNS.filter(p => p.phase.includes(phase) && p.id !== s.pattern?.data.id);
   const seeded = available[Math.floor(s.random() * available.length)];
-  const data = s.time - s.anchoredAt > 4.9 ? TRACKING : seeded;
+  const opening = s.clock < B.openingPressureUntil;
+  const tracking = s.time - s.anchoredAt > 4.9 && (!opening || s.pattern?.data.id !== TRACKING.id);
+  const data = tracking ? TRACKING : seeded;
   s.pattern = { data, start: s.time, index: 0, fakeShown: false, target: null };
-  s.nextPattern = s.time + data.span;
+  s.nextPattern = s.time + data.span * (opening ? B.openingCadence : 1);
   s.boss.goal = clamp(s.boss.x + data.move, 813, 1000);
   if (data.blade) {
     // The blade's rails remain fixed. Its hatched impact lane is shared with the bomb.
@@ -134,13 +209,17 @@ function bossStep(s, dt) {
   b.hurt = Math.max(0, b.hurt - dt);
   b.release = Math.max(0, b.release - dt);
   b.tell = null;
-  if (s.time < 10) {
-    const next = LESSON[s.lessonIndex + 1];
-    if (next && s.time >= next.release) {
-      throwAt(s, { type: next.type, flight: next.flight }, true);
-      s.lessonIndex++;
-    } else if (next?.type && s.time >= next.release - .61) {
-      b.tell = { type: next.type, progress: clamp(1 - (next.release - s.time) / .61, 0, 1) };
+  if (!s.lesson.done) {
+    lessonStep(s);
+    const phase = lessonAt(s);
+    if (phase?.type && !s.lesson.thrown) {
+      const elapsed = s.time - s.lesson.since;
+      if (elapsed >= phase.tell + .5) {
+        throwAt(s,phase,true);
+        s.lesson.thrown = true;
+      } else if (elapsed >= phase.tell) {
+        b.tell = { type: phase.type, progress: (elapsed - phase.tell) / .5 };
+      }
     }
     return;
   }
@@ -155,7 +234,8 @@ function bossStep(s, dt) {
     const left = action.at - age;
     if (left <= (action.high ? .76 : .4) && p.target === null) p.target = s.player.x + action.lead;
     if (left <= 0) {
-      throwAt(s, { ...action, target: p.target });
+      const pace = s.clock < B.openingPressureUntil && phaseOf(b.hp) === 0 ? 1.18 : 1;
+      throwAt(s, { ...action, target: p.target, flight: action.flight * pace });
       p.target = null;
       p.index++;
     } else if (left < .57) {
@@ -234,7 +314,9 @@ function returnProp(s, p, input, source) {
 function hurtPlayer(s, amount, type) {
   const p = s.player;
   if (p.invincible > 0) return;
-  s.hype = clamp(s.hype - amount, 0, 100);
+  const protectedRun = protectedOpening(s);
+  const damage = amount * (protectedRun ? B.protectionDamage : s.clock < B.openingPressureUntil ? B.openingDamage : 1);
+  s.hype = Math.max(protectedRun ? Math.min(s.hype,B.protectionFloor) : 0, s.hype - damage);
   p.hurt = .34;
   p.invincible = .55;
   p.pose = 0;
@@ -247,13 +329,18 @@ function hurtPlayer(s, amount, type) {
   emit(s, 'hurt', { x: p.x, y: F.floor - 72, type });
 }
 
-function hitBoss(s, amount, type, source) {
-  const guarded = source === 'kick' || source === 'chain';
-  if (guarded) {
-    const reduction = [1, 1, .72, .40, .13][s.boss.guard];
-    amount *= reduction;
-    s.boss.guard = Math.min(4, s.boss.guard + 1);
-    if (reduction < .5) emit(s, 'guard', { x: s.boss.x, y: F.floor - 153 });
+function hitBoss(s, amount, type, source, precise = false) {
+  if (source === 'kick' || source === 'chain') amount *= B.guardReduction[s.boss.guard];
+  if (source !== 'encore' && source !== 'rig') amount *= precise || source === 'throw' ? B.preciseDamage : B.regularDamage;
+  if (source === 'kick') {
+    const wasGuarding = isGuarding(s);
+    s.boss.guard = Math.min(GUARD_LIMIT, s.boss.guard + 1);
+    s.boss.guardUntil = s.clock + B.guardWait;
+    if (!wasGuarding && isGuarding(s) && !s.boss.seenGuard) {
+      s.boss.seenGuard = true;
+      emit(s,'guardHelp');
+    }
+    if (wasGuarding) emit(s, 'guard', { x: s.boss.x, y: F.floor - 153 });
   }
   s.boss.hp = Math.max(0, s.boss.hp - amount);
   s.boss.hurt = .37;
@@ -273,11 +360,11 @@ function actions(s, input, dt) {
     for (const prop of s.props) emit(s, 'sweep', { type: prop.type, x: prop.x, y: prop.y });
     s.props.length = 0;
     s.blade = null;
-    s.hype = 70;
+    s.hype = B.encoreHeat;
     p.invincible = 2;
     p.hurt = 0;
     reward(s, 'encore');
-    hitBoss(s, 23, 'encore', 'encore');
+    hitBoss(s, B.encoreDamage, 'encore', 'encore');
   }
   const move = clamp(input.move ?? 0, -1, 1);
   if (move && p.dash === 0) p.face = move;
@@ -287,6 +374,7 @@ function actions(s, input, dt) {
     p.invincible = Math.max(p.invincible, F.dashTime);
     p.vx = p.face * F.dashSpeed;
     p.pose = 0;
+    s.stats.dash = (s.stats.dash ?? 0) + 1;
     emit(s, 'dash', { x: p.x, y: F.floor - 32 });
   }
   p.posing = Boolean(input.pose && p.dash === 0 && p.hurt === 0 && p.kick === 0);
@@ -301,9 +389,12 @@ function actions(s, input, dt) {
     const prop = kickCandidate(s);
     if (prop) {
       p.kickQueue = 0;
+      if (prop.lesson === 'kick') passLesson(s,'kick');
+      s.stats.kick = (s.stats.kick ?? 0) + 1;
       p.kick = .26;
       const perfect = prop.owner === 'boss' && !prop.grounded && distance(prop, playerPoint(s)) < 50;
       returnProp(s, prop, p.kickAim, 'kick');
+      prop.precise = perfect;
       p.face = Math.sign(prop.vx) || p.face;
       if (perfect) {
         s.slow = .25;
@@ -314,7 +405,7 @@ function actions(s, input, dt) {
     }
   }
   if (queuedKick && p.kickQueue === 0 && !p.kick && !p.hurt && !p.posing) {
-    p.kick = .115;
+    p.kick = B.whiffRecovery;
   }
   if (p.catchQueue > 0 && !p.posing && !p.hurt && !p.dash) {
     if (p.holding) {
@@ -324,11 +415,13 @@ function actions(s, input, dt) {
       p.receive = .23;
       p.holding = false;
       p.catchQueue = 0;
+      s.stats.toss = (s.stats.toss ?? 0) + 1;
       emit(s, 'toss', { type: prop.type, x: prop.x, y: prop.y });
     } else {
       const flower = s.props.find(prop => prop.type === 'flower' && prop.owner !== 'riva' && prop.live && distance(prop, playerPoint(s)) < F.catchRange);
       if (flower) {
         flower.live = false;
+        if (flower.lesson === 'catch') passLesson(s,'catch');
         p.holding = true;
         p.receive = .32;
         p.catchQueue = 0;
@@ -343,6 +436,7 @@ function actions(s, input, dt) {
     p.pose = inLight(s) ? p.pose + dt : 0;
     if (p.pose >= .82) {
       p.poseDone = true;
+      passLesson(s,'pose');
       reward(s, 'pose');
     }
   }
@@ -354,9 +448,9 @@ function explode(s, p, rig = false) {
   emit(s, 'explode', { x: p.x, y: p.y, type: 'bomb', rig });
   if (rig) {
     reward(s, 'rig', 'bomb', p.x, p.y);
-    hitBoss(s, 17, 'bomb', 'rig');
+    hitBoss(s, B.rigDamage, 'bomb', 'rig');
   } else if (p.owner === 'riva' && Math.abs(p.x - s.boss.x) < radius) {
-    hitBoss(s, PROPS.bomb.damage, 'bomb', p.source);
+    hitBoss(s, PROPS.bomb.damage, 'bomb', p.source,p.precise);
   }
   if (distance(p, playerPoint(s)) < radius) hurtPlayer(s, PROPS.bomb.hurt, 'bomb');
 }
@@ -372,7 +466,7 @@ function bladeStep(s) {
     }
     if (Math.abs(s.player.x - zone.x) < zone.width / 2) {
       if (s.player.dash && !zone.dodged) reward(s, 'dodge', 'blade');
-      else hurtPlayer(s, 30, 'blade');
+      else hurtPlayer(s, B.bladeHurt, 'blade');
     }
   }
   if (s.time - zone.at > .47) s.blade = null;
@@ -433,7 +527,7 @@ function propStep(s, dt) {
       }
       if (p.type === 'knife' && Math.abs(p.x - center.x) < 25 && Math.abs(p.y - target.y) < (p.high ? 25 : 44) && !p.dodged && !s.player.invincible) {
         p.live = false;
-        hurtPlayer(s, p.high ? def.hurt + 5 : def.hurt, p.type);
+        hurtPlayer(s, p.high ? def.hurt + B.highKnifeBonus : def.hurt, p.type);
       }
     }
     if (p.owner === 'riva' && p.grace === 0) {
@@ -441,7 +535,7 @@ function propStep(s, dt) {
         reward(s, 'delivery', p.type, Math.max(p.x, 30), F.floor - 84);
         p.live = false;
       } else if (Math.abs(p.x - s.boss.x) < 35 + def.radius && p.y > F.floor - 181 && p.y <= F.floor) {
-        hitBoss(s, def.damage, p.type, p.source);
+        hitBoss(s, def.damage, p.type, p.source,p.precise);
         p.live = false;
       }
     }
@@ -477,7 +571,7 @@ function updateRequest(s) {
 export function advance(s, input = {}, dt = STEP) {
   if (s.result) return;
   s.clock = Math.min(F.duration, s.clock + dt);
-  if (input.kick) {
+  if (input.kick && !s.player.kickQueue && !s.player.kick) {
     s.player.kickQueue = .115;
     s.player.kickAim = input.kickAim ?? input;
   }
@@ -493,7 +587,14 @@ export function advance(s, input = {}, dt = STEP) {
   s.slow = Math.max(0, s.slow - dt);
   s.time += motion;
   // At full heat the prompt must remain actionable until the crowd meter is spent or hit.
-  if (s.time > 6 && s.hype < 100) s.hype = Math.max(0, s.hype - F.decay * dt);
+  if (s.boss.guard > 0 && s.clock >= s.boss.guardUntil) {
+    s.boss.guard--;
+    s.boss.guardUntil = s.clock + B.guardStep;
+  }
+  if (s.time > 6 && s.hype < 100) {
+    const floor = protectedOpening(s) ? Math.min(s.hype,B.protectionFloor) : 0;
+    s.hype = Math.max(floor, s.hype - F.decay * dt);
+  }
   s.history = s.history.filter(entry => s.time - entry.at < 12);
   s.variety = clamp(new Set(s.history.map(entry => entry.kind)).size - 1, 0, 5);
   updateRequest(s);
@@ -506,5 +607,8 @@ export function advance(s, input = {}, dt = STEP) {
   if (s.hype <= 0) s.result = 'hype';
   else if (s.boss.hp <= 0) s.result = 'win';
   else if (s.clock >= F.duration - 1e-8) s.result = 'timeout';
-  if (s.result) emit(s, 'end', { result: s.result });
+  if (s.result) {
+    settleScore(s);
+    emit(s, 'end', { result: s.result });
+  }
 }

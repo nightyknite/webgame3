@@ -1,5 +1,5 @@
 import { FIELD as F } from './data.mjs';
-import { advance, createRun, lessonAt, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
+import { advance, createRun, isGuarding, lessonAt, playtestLog, protectedOpening, multiplier, phaseOf, rankOf, STEP, takeEvents } from './sim.mjs';
 import { createView } from './view.mjs';
 import { createSound } from './audio.mjs';
 
@@ -28,8 +28,9 @@ let queued = {};
 let pointer = null;
 let pointerOver = false;
 let aim = 'boss';
-const touchModes = [['boss','チカ'],['lob','山なり'],['roll','転がす'],['crowd','客席']];
-let touchIndex = 0;
+const touchModes = { boss:'チカ', lob:'山なり', roll:'転がす', crowd:'客席' };
+let kickSwipe = null;
+let helpUntil = 0;
 let attack = '';
 let attackUntil = 0;
 let previous = performance.now();
@@ -44,7 +45,7 @@ if (telemetry) window.encoreBench = telemetry;
 const actionKeys = { z:'kick',j:'kick',x:'catch',k:'catch',shift:'dash',' ':'encore' };
 const heldKeys = new Set(['arrowleft','arrowright','arrowup','arrowdown','a','d','c','l']);
 const phaseNames = ['I　狙い撃ち','II　二連投・落刃','III　移動連投'];
-const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore'].map(id => [id,$(id)]));
+const displays = Object.fromEntries(['hype','hp','clock','score','multiplier','phase','seed','prompt','pause','request','attack','ready','touch-encore','guard-help','heat-protection'].map(id => [id,$(id)]));
 const requestLabel = displays.request.querySelector('strong');
 const requestTimer = displays.request.querySelector('small');
 const fillHype = $('hype-fill');
@@ -65,8 +66,8 @@ function resetInputs() {
   pointer = null;
   pointerOver = false;
   aim = 'boss';
-  touchIndex = 0;
-  $('touch-aim').textContent = '狙い：チカ';
+  kickSwipe = null;
+  updateTouchAim('boss');
 }
 function screen(next) {
   status = next;
@@ -86,6 +87,7 @@ function start(seed) {
   s = createRun(seed);
   attack = '';
   attackUntil = 0;
+  helpUntil = 0;
   accumulator = 0;
   view.reset();
   resetInputs();
@@ -112,7 +114,14 @@ function end() {
   resetInputs();
   $('verdict').textContent = { win:'勝利 ／ チカの余裕を削り切った',hype:'敗北 ／ 熱狂が尽きた',timeout:'敗北 ／ 時間切れ' }[s.result];
   $('rank').textContent = rankOf(s);
-  $('result-score').textContent = s.score.toLocaleString() + ' 点　／　残り ' + Math.max(0,F.duration-s.clock).toFixed(1) + ' 秒';
+  $('result-score').textContent = s.score.toLocaleString() + ' 点 ／ ' + s.clock.toFixed(1) + ' 秒';
+  $('result-bonus').textContent = s.result === 'win'
+    ? ['勝利 +' + s.bonuses.win.toLocaleString(), '残り時間 +' + s.bonuses.time.toLocaleString(),
+        '残り熱狂 +' + s.bonuses.heat.toLocaleString()].join('　')
+    : 'チカの余裕 あと ' + Math.ceil(s.boss.hp) + '% ／ 残り熱狂 ' + Math.floor(s.hype) + '%';
+  $('result-log').value = JSON.stringify(playtestLog(s),null,2);
+  $('result-log').hidden = true;
+  $('copy-status').hidden = true;
   $('result-styles').textContent = ['チカ命中 ' + ((s.stats.hit??0)+(s.stats.throw??0)), '配達 ' + (s.stats.delivery??0), '連鎖 ' + (s.stats.chain??0), 'ポーズ ' + (s.stats.pose??0)].join('　');
   screen('result');
 }
@@ -163,7 +172,12 @@ canvas.addEventListener('pointerdown', e => {
   queued[action + 'Aim'] = { ...readInput(), pointer };
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-for (const button of $('touch').querySelectorAll('button[data-hold],button[data-action]')) {
+function updateTouchAim(mode) {
+  aim = mode;
+  $('touch-aim').textContent = touchModes[mode];
+  $('touch-kick').setAttribute('aria-label','キック。狙い ' + touchModes[mode]);
+}
+for (const button of $('touch').querySelectorAll('button[data-hold],button[data-action]:not(#touch-kick)')) {
   button.addEventListener('pointerdown', e => {
     if (status !== 'playing' || button.disabled) return;
     e.preventDefault();
@@ -180,10 +194,40 @@ for (const button of $('touch').querySelectorAll('button[data-hold],button[data-
     button.addEventListener(event,e => holds.delete(e.pointerId));
   }
 }
-$('touch-aim').onclick = () => {
-  touchIndex = (touchIndex+1) % touchModes.length;
-  aim = touchModes[touchIndex][0];
-  $('touch-aim').textContent = '狙い：' + touchModes[touchIndex][1];
+const touchKick = $('touch-kick');
+touchKick.addEventListener('pointerdown',e=>{
+  if (status !== 'playing' || kickSwipe) return;
+  e.preventDefault();
+  touchKick.setPointerCapture(e.pointerId);
+  kickSwipe = { id:e.pointerId, x:e.clientX, y:e.clientY };
+});
+touchKick.addEventListener('pointerup',e=>{
+  if (!kickSwipe || kickSwipe.id !== e.pointerId || status !== 'playing') return;
+  const dx = e.clientX-kickSwipe.x, dy = e.clientY-kickSwipe.y;
+  kickSwipe = null;
+  if (Math.hypot(dx,dy) >= 14) {
+    updateTouchAim(Math.abs(dx)>Math.abs(dy) ? (dx<0 ? 'crowd' : 'boss') : (dy<0 ? 'lob' : 'roll'));
+  }
+  queued.kick = true;
+  queued.kickAim = readInput();
+});
+touchKick.addEventListener('lostpointercapture',e=>{
+  if (kickSwipe?.id === e.pointerId) kickSwipe = null;
+});
+displays['touch-encore'].onclick = () => { if (status === 'playing') queued.encore = true; };
+$('copy-log').onclick = async () => {
+  const field = $('result-log');
+  const copyStatus = $('copy-status');
+  copyStatus.hidden = false;
+  try {
+    await navigator.clipboard.writeText(field.value);
+    copyStatus.textContent = 'プレイテストログをコピーしました';
+  } catch {
+    field.hidden = false;
+    field.focus();
+    field.select();
+    copyStatus.textContent = '選択したログを手動でコピーできます';
+  }
 };
 $('start').onclick = () => start(s.seed);
 $('retry').onclick = () => start(randomSeed());
@@ -200,7 +244,7 @@ function readInput() {
   return {
     move:Number(right)-Number(left), up:keys.has('arrowup'), down:keys.has('arrowdown'), aim,
     pose:keys.has('c') || keys.has('l') || held.includes('pose'),
-    pointer:pointerOver ? pointer : null, active:status === 'playing',
+    pointer:pointerOver ? pointer : null, active:status === 'playing', intro:status === 'intro',
   };
 }
 function syncHud() {
@@ -213,11 +257,17 @@ function syncHud() {
   setText(displays.score,String(s.score).padStart(6,'0'));
   setText(displays.clock,Math.max(0,F.duration - s.clock).toFixed(1));
   displays.clock.parentElement.classList.toggle('danger',F.duration - s.clock < 12);
-  setText(displays.phase,s.boss.guard >= 3 ? '見切り中　見せ方を変えろ' : phaseNames[phaseOf(s.boss.hp)]);
+  setText(displays.phase,isGuarding(s) ? '見切り中　返球ダメージ35%' : phaseNames[phaseOf(s.boss.hp)]);
+  displays['guard-help'].hidden = !live || s.clock > helpUntil || helpUntil === 0;
+  displays['heat-protection'].hidden = !live || !protectedOpening(s);
   setText(displays.seed,'SEED ' + s.seed);
   const lesson = live ? lessonAt(s) : null;
   displays.prompt.hidden = !lesson;
-  if (lesson) setText(displays.prompt,coarse.matches ? lesson.touch : lesson.text);
+  if (lesson) {
+    const label = coarse.matches ? lesson.touch : lesson.text;
+    setText(displays.prompt,s.lesson.retry ? 'もう一度　' + label : label);
+    displays.prompt.classList.toggle('retry',s.lesson.retry);
+  }
   displays.request.hidden = !live || !s.request;
   if (s.request) {
     setText(requestLabel,s.request.label);
@@ -227,7 +277,7 @@ function syncHud() {
   displays.attack.hidden = !live || !attack || s.time > attackUntil;
   if (attack) setText(displays.attack,attack);
   displays.ready.hidden = !live || s.hype < 100 || coarse.matches;
-  displays['touch-encore'].disabled = s.hype < 100;
+  displays['touch-encore'].hidden = !live || !coarse.matches || s.hype < 100;
 }
 function frame(now) {
   const elapsed = now - previous;
@@ -245,6 +295,10 @@ function frame(now) {
     }
     for (const event of takeEvents(s)) {
       if (event.kind === 'pattern') { attack = event.name; attackUntil = s.time + 1.1; }
+      if (event.kind === 'guardHelp') {
+        helpUntil = s.clock + 5;
+        setText(displays['guard-help'],'見切られた！ ポーズ・キャッチ投げ・配達・連鎖で崩せ');
+      }
       view.notify(event,reduced);
       sound.effect(event);
       if (telemetry) telemetry.events.push({ ...event, at:s.time });

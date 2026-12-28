@@ -1,4 +1,5 @@
 const cue = {
+  launch: [1040, 340, .13, 'triangle'],
   knife: [1470, 220, .12, 'triangle'], flower: [760, 330, .18, 'sine'], bomb: [184, 45, .23, 'triangle'],
   perfect: [440, 1250, .2, 'sine'], catch: [320, 700, .16, 'sine'], toss: [530, 290, .13, 'triangle'],
   fuse: [1150, 780, .055, 'square'], bounce: [146, 61, .09, 'sine'], stick: [490, 180, .09, 'triangle'],
@@ -97,6 +98,7 @@ export function createSound() {
     effect(event) {
       if (!context || silent || context.state !== 'running') return;
       const name = event.kind === 'kick' || event.kind === 'release' ? event.type : event.kind;
+      if (event.kind === 'release') tone(cue.launch,.11);
       if (cue[name]) tone(cue[name],name === 'fuse' ? .043 : event.kind === 'release' ? .055 : .22);
       if (['delivery','pose','encore','chain','request'].includes(event.kind)) audience(false,event.kind === 'encore' ? .33 : .23);
       if (event.kind === 'hurt') audience(true,.19);

@@ -1,9 +1,11 @@
 import { FIELD as F, PROPS } from './data.mjs';
-import { aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
+import { GUARD_LIMIT, isGuarding, aimMode, inLight, kickCandidate, launchVector, spotlights } from './sim.mjs';
 
 const { width: W, height: H, floor: FLOOR } = F;
 const PAPER = '#fff0d8';
 const ACID = '#eeff55';
+const PROP_SCALE = 1.22;
+const RIVA_SCALE = 1.2;
 const asset = name => {
   const img = new Image();
   img.src = new URL('./assets/' + name + '.webp', import.meta.url);
@@ -138,8 +140,9 @@ function propShape(g, type, x, y, angle = 0, scale = 1, hot = false) {
 
 function rig(g, s, reduced) {
   const x = 592;
-  g.fillStyle = '#241321'; g.fillRect(x - 91, 96, 182, 375);
-  g.fillStyle = '#5e293d'; g.fillRect(x - 67, 118, 134, 331);
+  const shadow = g.createLinearGradient(x - 80, 0, x + 80, 0);
+  shadow.addColorStop(0,'#1b10204b'); shadow.addColorStop(.5,'#27122014'); shadow.addColorStop(1,'#1b10204b');
+  g.fillStyle = shadow; g.fillRect(x - 80,105,160,369);
   for (const offset of [-87, 62]) {
     polygon(g, [[x+offset,89],[x+offset+24,89],[x+offset+24,478],[x+offset,478]], '#8e514e','#271728',5);
     g.fillStyle = '#c78066'; g.fillRect(x+offset+5,101,4,356);
@@ -150,10 +153,17 @@ function rig(g, s, reduced) {
   const z = s.blade;
   const progress = z?.hit ? Math.min(1, (s.time-z.at)/.07 + .45) : 0;
   const top = 124 + progress * 294;
-  g.strokeStyle = '#32202c'; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(x, 83); g.lineTo(x,top); g.stroke();
-  polygon(g, [[x-62,top],[x+62,top],[x+62,top+61],[x-62,top+26]], '#a894a4','#382439',3);
-  polygon(g, [[x-62,top+19],[x+62,top+52],[x+62,top+61],[x-62,top+26]], '#f0cfb7');
+  g.strokeStyle = '#ecac83'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(x, 104); g.lineTo(x,top+8); g.stroke();
+  const steel = g.createLinearGradient(x-65,top,x+55,top+83);
+  steel.addColorStop(0,'#f8f6fd'); steel.addColorStop(.36,'#a8a1ba');
+  steel.addColorStop(.63,'#685f7a'); steel.addColorStop(1,'#bbc8df');
+  polygon(g, [[x-69,top+7],[x-30,top+7],[x-20,top],[x+20,top],[x+31,top+7],
+    [x+69,top+7],[x+68,top+76],[x+55,top+91],[x-59,top+40],[x-69,top+29]],steel,'#251727',4);
+  polygon(g, [[x-62,top+27],[x+65,top+79],[x+55,top+89],[x-59,top+39]], '#fff1c8','#302331',1);
+  polygon(g, [[x-43,top+13],[x-22,top+13],[x+44,top+62],[x+27,top+56]],'#fff9ee66');
+  for (const offset of [-48, 0, 48]) ellipse(g,x+offset,top+17,3.8,3.8,'#4d4059','#ede7ef');
+  star(g,x+53,top+73,9,PAPER);
   if (z) {
     const left = z.x - z.width / 2;
     const flicker = reduced ? .69 : .60 + .21 * Math.sin(s.time * (z.hit ? 28 : 15));
@@ -183,28 +193,65 @@ function actor(g, img, height, x = 0, y = 0) {
   return true;
 }
 
-function chika(g, s, img) {
+function chika(g, s, img, aspect, reduced, playing) {
   const b = s.boss;
   const wind = b.tell?.progress ?? 0;
-  const hurt = b.hurt > 0 ? b.hurt / .37 : 0;
+  const release = b.release / .23;
+  const hurt = b.hurt / .37;
   g.save();
   g.translate(b.x + hurt * 19, 464 - Math.abs(Math.sin(s.time * 12)) * (b.x === b.goal ? 1.8 : 7));
-  g.rotate(wind * .11 + hurt * .29 - b.release * .6);
-  g.scale(1 + b.release * .31, 1 + wind * .065 - hurt * .09);
+  g.scale(aspect,1);
+  g.rotate(wind * .10 + hurt * .24 - release * .10);
   if (!actor(g, img, 244)) polygon(g, [[-45,0],[-38,-166],[-32,-211],[32,-211],[43,-161],[53,0]], '#241625', '#e8acc9');
-  if (b.tell && b.tell.type !== 'fake') propShape(g, b.tell.type, -54 - wind * 11, -160 - wind * 13, -.2 - wind * .44, .8);
-  g.restore();
-  if (b.guard >= 3) {
-    polygon(g,[[b.x-70,267],[b.x-36,250],[b.x-20,266],[b.x-55,292]],'#d2a1c83b','#e6c5d283',2);
+  if (b.tell || b.release) {
+    const handX = b.release ? -78 - release * 17 : -37 - wind * 18;
+    const handY = b.release ? -151 + release * 5 : -142 - wind * 56;
+    // Draw a separate sleeve, cuff and glove over the cutout so the throwing arm has a clear silhouette.
+    polygon(g,[[-22,-162],[-36,-147],[handX+6,handY+13],[handX-3,handY+5],
+      [handX+6,handY-12],[-33,-171]],'#211420','#d46077',3);
+    polygon(g,[[handX+3,handY-11],[handX+13,handY-8],[handX+6,handY+11],[handX-2,handY+8]],PAPER,'#322136');
+    ellipse(g,handX-3,handY-2,13,10,'#e84ad3','#372038');
+    if (b.tell && b.tell.type !== 'fake') {
+      const color = PROPS[b.tell.type].color;
+      ellipse(g,handX-16,handY-20,33,27,'#1d102287',color);
+      propShape(g,b.tell.type,handX-16,handY-20,-.24-wind*.6,1.44);
+    }
+    if (b.release) {
+      const tip = handX-18;
+      star(g,tip,handY,reduced ? 21 : 19 + release*20,PAPER);
+      for (let i = 0; i < 3; i++) {
+        const y = handY - 19 + i*18;
+        polygon(g,[[tip-12,y],[tip-61-release*25,y-6],[tip-23,y+3]],i === 1 ? '#fff5c0' : '#ed8a9c');
+      }
+    }
   }
+  g.restore();
+  if (isGuarding(s)) {
+    polygon(g,[[b.x-68,274],[b.x-48,260],[b.x-25,263],[b.x-27,287],[b.x-45,308],[b.x-64,295]],'#d69cdb53','#ffd2fa',3);
+  }
+  if (playing) guardMeter(g,b.x,204,b.guard);
   if (b.tell) {
     const color = PROPS[b.tell.type]?.color ?? '#b69fae';
-    star(g,b.x,187,8+wind*7,color);
-    text(g,b.tell.type === 'fake' ? '…' : b.tell.high ? '頭上狙い' : '!',b.x + 20,189,23,color);
+    const y = s.blade ? 166 : 164;
+    star(g,b.x,y-5,8+wind*7,color);
+    text(g,b.tell.type === 'fake' ? '…' : b.tell.high ? '頭上狙い' : '!',b.x+23,y,25,color);
   }
 }
 
-function riva(g, s, assets) {
+function guardMeter(g, x, y, guard) {
+  g.fillStyle = '#201226ee';
+  g.fillRect(x-73,y-24,146,48);
+  g.strokeStyle = guard===GUARD_LIMIT ? '#ffd3f1' : '#a26d90';
+  g.strokeRect(x-73,y-24,146,48);
+  text(g,guard===GUARD_LIMIT ? '見切り中　35%' : '見切りまで あと' + (GUARD_LIMIT-guard),x,y-5,18);
+  for (let i = 0; i < GUARD_LIMIT; i++) {
+    const left = x-61+i*25;
+    polygon(g,[[left+3,y+3],[left+21,y+3],[left+18,y+14],[left,y+14]],
+      i < guard ? '#ff8cce' : '#573551','#a26991',1);
+  }
+}
+
+function riva(g, s, assets, aspect) {
   const p = s.player;
   const running = Math.abs(p.vx) > 30 && !p.posing;
   const stride = Math.sin(s.time * (p.dash ? 27 : 21));
@@ -212,14 +259,14 @@ function riva(g, s, assets) {
   if (p.dash) {
     for (let i = 3; i > 0; i--) {
       g.globalAlpha = .12;
-      g.save(); g.translate(p.x - p.face * 27 * i,FLOOR); g.scale(-p.face,1);
+      g.save(); g.translate(p.x - p.face * 27 * i,FLOOR); g.scale(-p.face*RIVA_SCALE*aspect,RIVA_SCALE);
       actor(g, assets.riva, 135); g.restore();
     }
     g.globalAlpha = 1;
   }
   g.save();
   g.translate(p.x,FLOOR - (running ? 4 + Math.abs(stride) * 4 : 0));
-  g.scale(-p.face,1);
+  g.scale(-p.face*RIVA_SCALE*aspect,RIVA_SCALE);
   if (p.hurt) {
     g.rotate(-.25);
     g.scale(1.16,.80);
@@ -254,8 +301,8 @@ function riva(g, s, assets) {
   }
   g.restore();
   if (p.posing && inLight(s)) {
-    g.fillStyle = '#1c1122'; g.fillRect(p.x-29,FLOOR-167,58,5);
-    g.fillStyle = ACID; g.fillRect(p.x-29,FLOOR-167,58 * Math.min(1,p.pose/.82),5);
+    g.fillStyle = '#1c1122'; g.fillRect(p.x-29,FLOOR-200,58,5);
+    g.fillStyle = ACID; g.fillRect(p.x-29,FLOOR-200,58 * Math.min(1,p.pose/.82),5);
   }
 }
 
@@ -347,14 +394,15 @@ export function createView(canvas) {
     targetDais(g,s.boss);
     polygon(g,[[18,476],[70,476],[95,518],[7,524]],'#6b2b4b','#27162d',4);
     text(g,'◀ 客席',51,503,18,'#ffd9a1');
-    chika(g,s,assets.chika);
-    riva(g,s,assets);
+    const aspect = Math.max(1,Math.min(1.52,(h/H)/(w/W)));
+    chika(g,s,assets.chika,aspect,reduced,!input.intro);
+    if (!input.intro) riva(g,s,assets,aspect);
     for (const p of s.props) {
       const altitude = Math.max(0,FLOOR-p.y);
       g.globalAlpha = Math.max(.18,.68-altitude/490);
       ellipse(g,p.x,FLOOR+3,PROPS[p.type].radius*(1+altitude/500),5,'#0d0b14');
       g.globalAlpha = 1;
-      propShape(g,p.type,p.x,p.y,p.angle,1,p.fuse < 1.35 && (reduced || p.fuseTick > .075 + p.fuse*.16));
+      propShape(g,p.type,p.x,p.y,p.angle,PROP_SCALE,p.fuse < 1.35 && (reduced || p.fuseTick > .075 + p.fuse*.16));
     }
     const candidate = input.active ? kickCandidate(s) : null;
     if (input.active && !s.player.holding) {

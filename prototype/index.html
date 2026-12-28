@@ -19,9 +19,9 @@
   </header>
   <section class="hud" aria-label="試合状況">
     <div class="gauge hype">
-      <div class="meter-title"><span>熱狂</span><strong id="hype" aria-label="熱狂">44%</strong></div>
+      <div class="meter-title"><span>熱狂 <small id="heat-protection" hidden>練習保護</small></span><strong id="hype" aria-label="熱狂">52%</strong></div>
       <div class="track"><div id="hype-fill"></div></div>
-      <div class="small"><span id="multiplier">×1.44</span>　<span id="score">000000</span></div>
+      <div class="small"><span id="multiplier">×1.52</span>　<span id="score">000000</span></div>
     </div>
     <div class="clock"><span>残り時間</span><strong id="clock">90.0</strong></div>
     <div class="gauge boss">
@@ -36,14 +36,19 @@
       <div id="request" hidden><span>観客リクエスト</span><strong></strong><small></small></div>
       <div id="attack" hidden></div>
     </div>
+    <div id="guard-help" class="guard-help" role="status" hidden></div>
     <div id="prompt" class="prompt" hidden></div>
+    <button id="touch-encore" class="ready touch-ready" data-action="encore" hidden>アンコール</button>
     <div id="ready" class="ready" hidden>SPACE　アンコール発動</div>
     <div id="overlay" class="overlay">
       <article id="intro" class="intro">
-        <div class="eyebrow"><i></i> 90秒のボス対戦</div>
-        <h1>断頭台<span>の</span><br><em>アンコール</em></h1>
-        <p>小道具を蹴り返し、チカの余裕を削れ。<br>熱狂が尽きれば、ショーはそこでおしまい。</p>
-        <button id="start" class="primary">チカ戦を始める <span>↗</span></button>
+        <div class="intro-copy">
+          <div class="eyebrow"><i></i> 90秒のボス対戦</div>
+          <h1>断頭台<span>の</span><br><em>アンコール</em></h1>
+          <p>小道具を蹴り返し、チカの余裕を削れ。<br>熱狂が尽きれば、ショーはそこでおしまい。</p>
+          <button id="start" class="primary">チカ戦を始める <span>↗</span></button>
+        </div>
+        <img class="intro-riva" src="assets/riva-kick.webp" alt="キックを繰り出すリヴァ">
       </article>
       <article id="paused" class="dialog" hidden>
         <h2>一時停止</h2>
@@ -55,9 +60,13 @@
         <h2>ランク <em id="rank"></em></h2>
         <p id="result-score"></p>
         <p id="result-styles"></p>
+        <p id="result-bonus"></p>
+        <textarea id="result-log" readonly aria-label="プレイテストログ" hidden></textarea>
+        <p id="copy-status" role="status" hidden></p>
         <div class="dialog-actions">
           <button id="retry" class="primary">もう一度</button>
           <button id="same">同じシード</button>
+          <button id="copy-log">ログをコピー</button>
         </div>
       </article>
     </div>
@@ -66,11 +75,9 @@
     <button data-hold="left" aria-label="左移動">◀</button>
     <button data-hold="right" aria-label="右移動">▶</button>
     <button data-action="dash">ダッシュ</button>
-    <button data-action="kick" class="kick">キック</button>
+    <button id="touch-kick" data-action="kick" class="kick">キック <small id="touch-aim">チカ</small></button>
     <button data-action="catch">キャッチ</button>
     <button data-hold="pose">ポーズ</button>
-    <button id="touch-aim">狙い：チカ</button>
-    <button data-action="encore" id="touch-encore" disabled>アンコール</button>
   </section>
   <footer class="guide">
     <div class="keys">
@@ -78,7 +85,7 @@
       <span><kbd>Z</kbd> キック</span><span><kbd>X</kbd> キャッチ／投げ</span>
       <span><kbd>C</kbd> ポーズ</span><span><kbd>Space</kbd> アンコール</span>
     </div>
-    <div class="guide-bottom"><span class="mouse-guide">↑ 山なり　↓ 転がす　チカと逆方向で観客へ　／　マウスは左クリック・右クリックで照準</span><span class="touch-guide">狙いボタンで切替 ／ 舞台をタップして直接キック</span><span class="seed" id="seed"></span></div>
+    <div class="guide-bottom"><span class="mouse-guide">↑ 山なり　↓ 転がす　チカと逆方向で観客へ　／　マウスは左クリック・右クリックで照準</span><span class="touch-guide">キックをスワイプで照準切替　← 客席　→ チカ　↑ 山なり　↓ 転がす</span><span class="seed" id="seed"></span></div>
   </footer>
 </main>
 <script type="module" src="main.mjs"></script>

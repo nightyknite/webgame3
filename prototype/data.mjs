@@ -1,12 +1,21 @@
 export const FIELD = Object.freeze({
   width: 1120, height: 640, floor: 506, duration: 90, gravity: 680,
   left: 100, right: 1035, crowdGate: 42, kickRange: 93, catchRange: 79,
-  decay: 0.84, speed: 320, dashSpeed: 860, dashTime: .23, dashCooldown: 1.15,
+  decay: 0.72, speed: 320, dashSpeed: 860, dashTime: .23, dashCooldown: 1.15,
+});
+export const BALANCE = Object.freeze({
+  startingHeat: 52, protectionSeconds: 15, protectionFloor: 20, openingPressureUntil: 32,
+  protectionDamage: .5, openingDamage: .50, openingCadence: 1.28, highKnifeBonus: 3, bladeHurt: 24,
+  lessonHeatFactor: .66, lessonHeatCap: 72, excessHeatFactor: .65, easyHeatThreshold: 36,
+  comebackDelivery: 11, encoreDamage: 11, encoreHeat: 65, rigDamage: 15, regularDamage: .57, preciseDamage: .83, whiffRecovery: .32,
+  guardReduction: [1, 1, 1, .92, .68, .35], guardWait: 3.6, guardStep: 1.15,
+  guardRelief: { pose: 2, throw: 2, dodge: 2, encore: 3, rig: 2, delivery: 1, chain: 1 },
+  scoreCap: 12000, winBonus: 12500, secondBonus: 70, heatBonus: 25,
 });
 export const PROPS = Object.freeze({
-  knife: { radius: 13, gravity: .35, damage: 6.4, hurt: 19, color: '#f7eddd', spin: 18, life: 2.5, stop: .055, shake: 4 },
-  flower: { radius: 18, gravity: .50, damage: 4, hurt: 0, color: '#ef70b4', spin: 3, life: 2.3, stop: .037, shake: 2 },
-  bomb: { radius: 20, gravity: 1.15, damage: 10, hurt: 24, color: '#ffb060', spin: 7, life: 4.2, stop: .078, shake: 7 },
+  knife: { radius: 13, gravity: .35, damage: 5.6, hurt: 12, color: '#f7eddd', spin: 18, life: 2.5, stop: .055, shake: 4 },
+  flower: { radius: 18, gravity: .50, damage: 3.6, hurt: 0, color: '#ef70b4', spin: 3, life: 2.3, stop: .037, shake: 2 },
+  bomb: { radius: 20, gravity: 1.15, damage: 8.5, hurt: 19, color: '#ffb060', spin: 7, life: 4.2, stop: .078, shake: 7 },
 });
 const toss = (at, type, lead = 0, flight = .66) => ({ at, type, lead, flight });
 export const TRACKING = {
@@ -24,10 +33,12 @@ export const PATTERNS = [
   { id: 'ricochet', phase: [2], name: '爆弾連投', span: 2.65, move: -130, actions: [toss(.49, 'bomb', -90, .94), toss(1.13, 'knife', 60, .56)] },
 ];
 export const LESSON = [
-  { at: 0, text: '← →  /  A D　光のほうへ', touch: '◀ ▶　光のほうへ' },
-  { at: 1.65, text: 'Z　ナイフを蹴り返す', touch: 'キック　ナイフを蹴り返す', type: 'knife', release: 2.48, flight: .71 },
-  { at: 3.9, text: 'X　花束を受け取り、もう一度 X', touch: 'キャッチ　2回目で投げ返す', type: 'flower', release: 4.45, flight: 1.06 },
-  { at: 6.15, text: '光の中で C 長押し　決めポーズ', touch: '光の中で「ポーズ」長押し' },
+  { id: 'move', duration: 1.65, text: '← →  /  A D　光のほうへ', touch: '◀ ▶　光のほうへ' },
+  { id: 'kick', duration: 2.55, tell: .45, flight: .96, type: 'knife',
+    text: 'Z　ナイフを蹴り返す', touch: 'キック　ナイフを蹴り返す' },
+  { id: 'catch', duration: 2.58, tell: .41, flight: 1.12, type: 'flower',
+    text: 'X　花束をキャッチ。もう一度 X で投げる', touch: 'キャッチ　2回目で投げ返す' },
+  { id: 'pose', duration: 3.0, text: '光の中で C 長押し　決めポーズ', touch: '光の中で「ポーズ」長押し' },
 ];
 export const REQUESTS = [
   { id: 'flower', label: '花束を観客へ' },

@@ -1,17 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIELD as F } from './data.mjs';
+import { FIELD as F, BALANCE as B } from './data.mjs';
 import {
-  addProp, advance, createRun, inLight, kickCandidate, rankOf, reward, spotlights, STEP, takeEvents,
+  addProp, advance, createRun, GUARD_LIMIT, isGuarding, playtestLog, rankOf, reward, spotlights, STEP, takeEvents,
 } from './sim.mjs';
 
-const seeds = [1, 2, 3, 4, 5, 13, 42, 90, 2026];
+import { report, seeds, simulate, skilled } from './verification/playtest.mjs';
 function tick(s, seconds, controls = () => ({})) {
   for (let i = 0; i < Math.round(seconds / STEP) && !s.result; i++) advance(s, controls(s, i));
 }
 function sandbox() {
   const s = createRun(42);
-  s.time = 11;
+  s.time = s.clock = 35;
+  s.lesson.done = true;
+  s.hype = 44;
   s.nextPattern = 150;
   s.nextRequest = 150;
   s.player.x = 440;
@@ -116,17 +118,18 @@ test('同じ予備動作から、ポーズ続行で被弾、ダッシュで回�
 
 test('熱狂0で即敗北、余裕0で即勝利、余裕が残れば90秒で敗北', () => {
   const defeat = sandbox();
-  defeat.hype = 13;
+  defeat.hype = 10;
   addProp(defeat,'knife',{ x:defeat.player.x+20,y:453,vx:-390 });
   advance(defeat);
   assert.equal(defeat.hype,0);
   assert.equal(defeat.result,'hype');
   const win = sandbox();
-  win.boss.hp = 3;
+  win.boss.hp = 2;
   addProp(win,'knife',{ x:win.boss.x-45,y:450,owner:'riva',source:'kick',vx:470 });
   advance(win);
   assert.equal(win.result,'win');
   assert.equal(rankOf(win),'B');
+  assert.ok(win.score > B.scoreCap);
   const timeout = sandbox();
   timeout.clock = 90 - STEP;
   advance(timeout);
@@ -142,8 +145,8 @@ test('アンコールは満タンを保持し、一掃・大ダメージ・無�
   addProp(s,'bomb',{ x:s.player.x,y:456,fuse:.04 });
   advance(s,{ encore:true });
   assert.equal(s.props.length,0);
-  assert.equal(s.hype,70);
-  assert.equal(s.boss.hp,77);
+  assert.equal(s.hype,B.encoreHeat);
+  assert.equal(s.boss.hp,100-B.encoreDamage);
   assert.ok(s.player.invincible >= 1.9);
 });
 
@@ -156,7 +159,7 @@ test('刃の予告ゾーンへ転がした爆弾を止めて、落刃コンボ�
   tick(s,1.16);
   assert.ok(Math.abs(bomb.x-592) < 63);
   assert.equal(s.stats.rig,1);
-  assert.equal(s.boss.hp,83);
+  assert.equal(s.boss.hp,100-B.rigDamage);
 });
 
 test('同一行動の連発は得点・熱狂・倍率のいずれも多様な行動より低い', () => {
@@ -168,95 +171,107 @@ test('同一行動の連発は得点・熱狂・倍率のいずれも多様な�
   assert.ok(takeEvents(repeated).some(e=>e.kind==='bored'));
 });
 
-test('開始10秒は固定、同じシードは同じ列、別シードは別の攻撃列', () => {
+test('固定のチュートリアル、同じシードで同じ列、別のシードで別の列', () => {
   function getSequence(seed) {
     const s = createRun(seed);
     const teaching = [];
-    tick(s,30,(run)=>{
-      for (const e of takeEvents(run)) if (e.kind==='release' && run.time<10) teaching.push(e.type);
+    tick(s,37,(run)=>{
+      for (const e of takeEvents(run)) if (e.kind==='release' && !run.lesson.done) teaching.push(e.type);
       return { move: Math.sin(run.time*2)>0 ? 1 : -1 };
     });
     return {teaching,patterns:s.patternLog};
   }
   const a = getSequence(42), b = getSequence(90);
-  assert.deepEqual(a.teaching,['knife','flower']);
+  assert.deepEqual(a.teaching,['knife','knife','flower','flower']);
   assert.deepEqual(a.teaching,b.teaching);
   assert.deepEqual(a,getSequence(42));
   assert.notDeepEqual(a.patterns,b.patterns);
-  console.log('SEED 42',a.patterns.slice(0,5),'SEED 90',b.patterns.slice(0,5));
 });
 
-function simulate(seed, strategy) {
-  const s = createRun(seed);
-  tick(s,90,(run,i)=>{
-    takeEvents(run);
-    return strategy(run,i);
-  });
-  return s;
-}
-function stationary(s,i) {
-  return { kick:i%12===0,catch:i%13===0,pose:i%10<3,encore:true };
-}
-function kicks(s,i) {
-  const target = s.time < 8 ? 350 : 400 + 105*Math.sin(s.time*1.4);
-  const move = Math.abs(s.player.x-target)>16 ? Math.sign(target-s.player.x) : 0;
-  return { kick:i%12===0, move };
-}
-function poses(s,i) {
-  const light = spotlights(s)[0];
-  const move = Math.abs(light.x-s.player.x)>14 ? Math.sign(light.x-s.player.x) : 0;
-  return { move,pose:!move&&i%151<128 };
-}
-for (const [name,strategy] of [['定位置で連打',stationary],['移動とキック連打',kicks],['移動とポーズ連発',poses]]) {
-  test(`${name}で 0/${seeds.length} 勝`,()=>{
-    const results = seeds.map(seed=>simulate(seed,strategy));
-    console.log(name, results.map(s=>`${s.seed}=${s.result}/${s.boss.hp.toFixed(1)}%`).join(' '));
-    assert.ok(results.every(s=>s.result!==null && s.result!=='win'));
+test('各行動の再試行は一度。練習保護は熱狂を20%未満に落とさない', () => {
+  const s = createRun(42);
+  s.hype = 21;
+  for (let frame=0; !s.lesson.done && frame < 19/STEP; frame++) advance(s);
+  assert.deepEqual(takeEvents(s).filter(e=>e.kind==='lessonRetry').map(e=>e.id),['kick','catch','pose']);
+  assert.ok(s.lesson.done);
+  assert.equal(s.hype,B.protectionFloor);
+  assert.equal(s.result,null);
+  assert.ok(s.stats.hurt > 0);
+  const successful = simulate(42,skilled());
+  assert.ok(successful.lessonHeat >= 60 && successful.lessonHeat <= 75);
+});
+
+test('見切りは5回で成立し初回だけ説明。配達・連鎖・時間でも解除できる', () => {
+  const s = sandbox();
+  function hit() {
+    addProp(s,'knife',{ x:s.boss.x-30,y:450,owner:'riva',source:'kick',vx:270 });
+    advance(s);
+  }
+  const begin = s.boss.hp;
+  hit();
+  const first = begin-s.boss.hp;
+  for (let i=1; i<GUARD_LIMIT; i++) hit();
+  assert.ok(isGuarding(s));
+  const before = s.boss.hp;
+  hit();
+  assert.ok(Math.abs((before-s.boss.hp)/first - .35)<1e-8);
+  for (const action of ['delivery','chain']) {
+    reward(s,action,'flower');
+    assert.ok(!isGuarding(s));
+    hit();
+    assert.ok(isGuarding(s));
+  }
+  assert.equal(takeEvents(s).filter(e=>e.kind==='guardHelp').length,1);
+  tick(s,B.guardWait+B.guardStep+.1);
+  assert.ok(s.boss.guard <= GUARD_LIMIT-2);
+});
+
+test('低熱狂で配達すると立て直し報酬が付き、勝利は失敗の得点上限を超える', () => {
+  const low = sandbox(), high = sandbox();
+  low.hype = 25;
+  high.hype = 45;
+  reward(low,'delivery','flower');
+  reward(high,'delivery','flower');
+  assert.equal((low.hype-25)-(high.hype-45),B.comebackDelivery);
+  const close = sandbox();
+  close.boss.hp = 8;
+  close.score = B.scoreCap;
+  close.clock = F.duration - STEP;
+  advance(close);
+  assert.equal(rankOf(close),'A');
+  const win = sandbox();
+  win.boss.hp = 1;
+  addProp(win,'knife',{x:win.boss.x-20,y:440,owner:'riva',source:'kick'});
+  advance(win);
+  assert.ok(win.score > close.score);
+  const log = playtestLog(win);
+  assert.equal(log.seed,42);
+  assert.equal(log.result,'win');
+  assert.equal(log.chikaRemainingPercent,0);
+  assert.deepEqual(log.bonuses,win.bonuses);
+  assert.ok(log.bonuses.time > 0 && log.bonuses.heat > 0);
+  assert.equal(log.actions.hit,1);
+  assert.equal(log.actions.catch,0);
+});
+
+const results = report();
+for (const level of ['stationary','kicks','poses']) {
+  test(`連打 ${level} は9シード全敗`,()=>{
+    const rows = results.filter(row=>row.level===level);
+    assert.equal(rows.length,seeds.length);
+    assert.ok(rows.every(row=>['timeout','hype'].includes(row.result)));
   });
 }
 
-test('タイミング・狙い・ポーズ・アンコールを選ぶ入力で、実際に試合を完走して勝てる', () => {
-  const results = seeds.map(seed => {
-    let lastDelivery = -10;
-    let lastPose = -10;
-    return simulate(seed,s=>{
-      const p = s.player;
-      const near = kickCandidate(s);
-      const flower = s.props.find(q=>q.type==='flower'&&q.owner!=='riva'&&Math.hypot(q.x-p.x,q.y-453)<74);
-      const knife = s.props.find(q=>q.owner==='boss'&&q.type==='knife'&&!q.grounded&&q.x>=p.x-24&&q.x<p.x+360);
-      const spawn = s.pattern?.data.actions[s.pattern.index];
-      const safe = !knife && (!spawn || spawn.at+s.pattern.start-s.time>.28);
-      const light = spotlights(s).find(l=>Math.abs(l.x-p.x)<l.radius-18) ?? spotlights(s)[0];
-      const input = { move: Math.abs(light.x-p.x)>45 ? Math.sign(light.x-p.x) : 0, encore:s.hype>=100 };
-      if (s.time>1 && s.time<6.2) input.move = 0;
-      if (flower || p.holding) {
-        input.catch = true;
-        input.aim = (s.request?.id==='flower' && !s.request.done) || s.hype<48 ? 'crowd' : 'boss';
-        input.move = 0;
-      }
-      if (near && !flower && !p.holding) {
-        input.move = 0;
-        if (near.type!=='knife' || near.grounded || Math.abs(near.x-p.x)<=42) {
-          input.kick = true;
-          if (s.boss.guard>=3 && s.time-lastDelivery>3.5 && s.hype<95 && near.type!=='bomb') {
-            input.aim = 'crowd';
-            lastDelivery = s.time;
-          }
-        }
-      }
-      if (!near && !flower && !p.holding && inLight(s) && !input.move && s.time>=6.15
-          && s.time-lastPose>3.5 && (safe || p.pose>.35)) input.pose = true;
-      if (p.poseDone) lastPose = s.time;
-      if (s.pattern?.data.id==='tracking' && s.pattern.target!==null) {
-        input.move = p.x < s.pattern.target ? -1 : 1;
-        input.pose = false;
-      }
-      if (s.blade && !s.blade.hit && s.blade.at-s.time<.22 && Math.abs(s.blade.x-p.x)<82) {
-        Object.assign(input,{move:-1,dash:true,pose:false});
-      }
-      return input;
-    });
-  });
-  assert.ok(results.every(s=>s.result==='win' && s.stats.pose>0 && s.stats.encore>0));
-  console.log('多様な入力',results.map(s=>`${s.seed}=${s.clock.toFixed(1)}s/${rankOf(s)}`).join(' '));
+test('上手い自動入力は55〜75秒で勝利。見切りは戦闘の2割以下', () => {
+  const rows = results.filter(row=>row.level==='skilled');
+  assert.equal(rows.length,seeds.length);
+  assert.ok(rows.every(row=>row.result==='win' && row.seconds>=55 && row.seconds<=75 && row.guardPercent<=20));
+  assert.ok(rows.every(row=>row.phase3Seconds>5));
+});
+
+test('反応を遅延させた2水準でも8/9シード以上で30秒生存', () => {
+  for (const level of ['delay250','delay400NoPose']) {
+    assert.ok(results.filter(row=>row.level===level && row.seconds>=30).length>=8);
+  }
 });

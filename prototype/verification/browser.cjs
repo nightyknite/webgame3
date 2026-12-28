@@ -46,7 +46,7 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
     return [context,page];
   };
   const protocol={browser:browser.version()};
-  const [desktop, keyboard]=await open({viewport:{width:1440,height:900},deviceScaleFactor:1});
+  const [desktop, keyboard]=await open({viewport:{width:1440,height:900},deviceScaleFactor:1,permissions:['clipboard-read','clipboard-write']});
   await snap(keyboard,'desktop-title.png');
   protocol.desktopLoad=await times(keyboard);
   await keyboard.locator('#start').focus();
@@ -61,6 +61,8 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   await sleep(260);
   assert.equal((await get(keyboard)).clock,paused.clock);
   await keyboard.keyboard.press('Escape');
+  await wait(keyboard,()=>encoreBench.state.boss.tell?.type==='knife');
+  await snap(keyboard,'desktop-throw.png');
   await wait(keyboard,knifeNear);
   await keyboard.keyboard.press('z');
   await wait(keyboard,()=>encoreBench.events.some(e=>e.kind==='bossHit'));
@@ -71,7 +73,7 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   await keyboard.keyboard.press('x');
   await keyboard.keyboard.up('ArrowLeft');
   await wait(keyboard,()=>encoreBench.events.some(e=>e.kind==='delivery'));
-  await wait(keyboard,()=>encoreBench.state.time>6.25);
+  await wait(keyboard,()=>encoreBench.state.lesson.index===3);
   await keyboard.keyboard.down('c');
   await wait(keyboard,()=>encoreBench.state.player.poseDone);
   await snap(keyboard,'desktop-keyboard.png');
@@ -84,6 +86,18 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   assert.equal(await keyboard.locator('#reduced').getAttribute('aria-pressed'),'true');
   await wait(keyboard,()=>encoreBench.state.clock>=17);
   protocol.keyboard={stats:(await get(keyboard)).stats,performance:performanceReport(await perf(keyboard))};
+  // Shorten only this check to exercise the real end screen and clipboard affordance.
+  await keyboard.evaluate(()=>{encoreBench.state.clock=90;});
+  await wait(keyboard,()=>encoreBench.status==='result');
+  await keyboard.locator('#copy-log').click();
+  await wait(keyboard,()=>!document.getElementById('copy-status').hidden);
+  const copied=await keyboard.evaluate(async()=>JSON.parse(await navigator.clipboard.readText()));
+  assert.equal(copied.seed,42);
+  assert.equal(copied.result,'timeout');
+  assert.ok(copied.chikaRemainingPercent>0 && copied.actions.hit>0);
+  assert.match(await keyboard.locator('#result-bonus').textContent(),/チカの余裕/);
+  protocol.clipboard=copied;
+  await snap(keyboard,'desktop-result.png');
   await desktop.close();
 
   const [mixed, mouse]=await open({viewport:{width:1280,height:800},deviceScaleFactor:1});
@@ -108,6 +122,7 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
 
   const [handset,mobile]=await open({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true});
   protocol.mobileLoad=await times(mobile);
+  await snap(mobile,'mobile-title.png');
   await mobile.locator('#start').tap();
   assert.equal(await mobile.locator('#touch').isVisible(),true);
   const cdp=await handset.newCDPSession(mobile);
@@ -120,9 +135,18 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   };
   await tapAt('[data-hold=right]',300);
   assert.ok((await get(mobile)).player.x>310);
-  await tapAt('#touch-aim');
-  assert.match(await mobile.locator('#touch-aim').textContent(),/山なり/);
-  for(let i=0;i<3;i++)await tapAt('#touch-aim');
+  assert.equal(await mobile.locator('#touch button').count(),6);
+  const swipe=async dx=>{
+    const rect=await mobile.locator('#touch-kick').boundingBox();
+    const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await swipe(-36);
+  assert.equal(await mobile.locator('#touch-kick small').textContent(),'客席');
+  await swipe(36);
+  assert.equal(await mobile.locator('#touch-kick small').textContent(),'チカ');
   // A direct CDP touch keeps the same pointer path as a phone with less automation delay.
   const kickBox=await mobile.locator('[data-action=kick]').boundingBox();
   const catchBox=await mobile.locator('[data-action=catch]').boundingBox();
@@ -138,7 +162,7 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   await wait(mobile,()=>encoreBench.state.player.holding);
   await immediate(catchBox);
   await wait(mobile,()=>encoreBench.events.some(e=>e.kind==='throw'));
-  await wait(mobile,()=>encoreBench.state.time>6.24);
+  await wait(mobile,()=>encoreBench.state.lesson.index===3);
   await tapAt('[data-hold=pose]',950);
   await wait(mobile,()=>encoreBench.events.some(e=>e.kind==='pose'));
   await snap(mobile,'mobile-touch.png');
@@ -150,12 +174,13 @@ const perf = page => page.evaluate(()=>({frames:encoreBench.frames.slice(3),upda
   const [stressContext,stress]=await open({viewport:{width:1440,height:900},deviceScaleFactor:2});
   await stress.locator('#start').click();
   await stress.evaluate(()=>{
-    Object.assign(encoreBench.state,{time:10,clock:10,hype:96});
+    Object.assign(encoreBench.state,{time:38,clock:38,hype:96});
+    encoreBench.state.lesson.done=true;
+    encoreBench.state.anchoredAt=38;
     encoreBench.state.boss.hp=29;
   });
-  let stressStarted = Date.now();
   let screenshot = false;
-  for (let i=0;Date.now()-stressStarted<12000;i++) {
+  for (let i=0;i<24;i++) {
     const arrow = i%2 ? 'ArrowLeft' : 'ArrowRight';
     await stress.keyboard.down(arrow);
     await sleep(240);
