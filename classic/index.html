@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>断頭台のアンコール</title>
+<base href="../">
+<link rel="stylesheet" href="game.css?v=impact1">
+<main>
+<canvas></canvas>
+<header><strong>✦ ENCORE <em>LIVE</em></strong><button id="sound">音 ON</button><button id="pause" hidden>Ⅱ</button></header>
+<section id="home">
+<img src="riva.png" id="hero" alt="リヴァ">
+<div class="title"><b>★　DEATH ROW REVUE　★</b><h1>断頭台<span>の</span><br><i>アンコール</i></h1>
+<p>処刑まで、あと60秒。</p>
+<button id="start">▶　開 演</button>
+<button id="cast">出演者紹介</button>
+<small id="best"></small></div>
+</section>
+<section id="panel" hidden><article></article></section>
+<footer hidden><button data-dir="-1" aria-label="左移動">◀</button><button data-dir="1" aria-label="右移動">▶</button><button id="kick">キック</button><button id="encore" disabled>ENCORE</button></footer>
+</main>
+<audio src="show.mp3" preload="auto"></audio>
+<script src="stage.js?v=impact1"></script><script src="feedback.js?v=impact1"></script><script src="game.js?v=impact1"></script></html>

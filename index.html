@@ -1,19 +1,121 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>断頭台のアンコール</title>
-<link rel="stylesheet" href="game.css?v=impact1">
-<main>
-<canvas></canvas>
-<header><strong>✦ ENCORE <em>LIVE</em></strong><button id="sound">音 ON</button><button id="pause" hidden>Ⅱ</button></header>
-<section id="home">
-<img src="riva.png" id="hero" alt="リヴァ">
-<div class="title"><b>★　DEATH ROW REVUE　★</b><h1>断頭台<span>の</span><br><i>アンコール</i></h1>
-<p>処刑まで、あと60秒。</p>
-<button id="start">▶　開 演</button>
-<button id="cast">出演者紹介</button>
-<small id="best"></small></div>
-</section>
-<section id="panel" hidden><article></article></section>
-<footer hidden><button data-dir="-1" aria-label="左移動">◀</button><button data-dir="1" aria-label="右移動">▶</button><button id="kick">キック</button><button id="encore" disabled>ENCORE</button></footer>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140e18">
+<title>断頭台のアンコール｜チカ戦・試作版</title>
+<meta name="description" content="リヴァの90秒ボス対戦。小道具を蹴り返し、観客を味方につけてチカの余裕を削り切ろう。ムム戦・ヴォックス戦は今後追加予定。">
+<link rel="canonical" href="https://nightyknite.github.io/webgame3/">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="断頭台のアンコール｜チカ戦・試作版">
+<meta property="og:description" content="リヴァの90秒ボス対戦。小道具を蹴り返し、観客を味方につけてチカの余裕を削り切ろう。ムム戦・ヴォックス戦は今後追加予定。">
+<meta property="og:url" content="https://nightyknite.github.io/webgame3/">
+<meta property="og:image" content="https://nightyknite.github.io/webgame3/docs/chika-title-ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="舞台の断頭台を背に、リヴァとチカが並ぶチカ戦・試作版のタイトル画面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="prototype/show.css">
+<style>
+.intro .roadmap{color:var(--dim);font-size:clamp(10px,1.15cqw,14px);margin-bottom:.95em}
+.title-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.classic-link{color:var(--paper);font-size:clamp(11px,1.3cqw,15px);padding:.65em .3em;text-underline-offset:.22em;white-space:nowrap}
+.classic-link:hover,.classic-link:focus-visible{color:var(--acid)}
+.classic-link:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+@media (max-width:670px){.intro-riva{bottom:8%;max-height:42%}}
+</style>
+</head>
+<body>
+<main class="theatre">
+  <header class="mast">
+    <div class="wordmark"><span class="signal" aria-hidden="true"></span> 断頭台のアンコール</div>
+    <div class="settings">
+      <button id="sound" aria-pressed="false" aria-label="ミュート">音 ON</button>
+      <button id="reduced" aria-pressed="false" aria-label="シェイクと点滅を軽減">演出 標準</button>
+      <button id="pause" aria-label="一時停止" disabled>Ⅱ</button>
+    </div>
+  </header>
+  <section id="hud" class="hud" aria-label="試合状況" hidden>
+    <div class="gauge hype">
+      <div class="meter-title"><span>熱狂</span><strong id="hype" aria-label="熱狂">52%</strong></div>
+      <div class="track"><div id="hype-fill"></div></div>
+      <div class="small"><span id="multiplier">×1.52</span>　<span id="score">000000</span><span id="ready" hidden>　SPACE アンコール</span></div>
+      <div id="heat-protection" hidden>被弾半減・熱狂20%下限</div>
+    </div>
+    <div class="clock"><span>残り時間</span><strong id="clock">90.0</strong></div>
+    <div class="gauge boss">
+      <div class="meter-title"><span><b>チカ</b>の余裕</span><strong id="hp">100%</strong></div>
+      <div class="track"><div id="hp-fill"></div></div>
+      <div class="small" id="phase">I　狙い撃ち</div>
+    </div>
+  </section>
+  <section class="stage" aria-label="舞台">
+    <canvas id="stage" width="1120" height="640" aria-label="リヴァとチカの対戦舞台"></canvas>
+    <div class="stage-top">
+      <div id="request" hidden><span>観客リクエスト</span><strong></strong><small></small></div>
+      <div id="attack" hidden></div>
+    </div>
+    <div id="prompt" class="prompt" role="status" hidden>
+      <span id="prompt-text"></span>
+      <span id="pose-hold" hidden><kbd id="pose-key"></kbd> を押しっぱなし</span>
+    </div>
+    <button id="touch-encore" class="ready touch-ready" data-action="encore" hidden>アンコール</button>
+    <div id="overlay" class="overlay">
+      <article id="intro" class="intro">
+        <div class="intro-copy">
+          <div class="eyebrow"><i></i> チカ戦・試作版 ／ 90秒</div>
+          <h1>断頭台<span>の</span><br><em>アンコール</em></h1>
+          <p>小道具を蹴り返し、チカの余裕を削れ。<br>熱狂が尽きれば、ショーはそこでおしまい。</p>
+          <p class="roadmap">ムム戦・ヴォックス戦は今後追加予定です。</p>
+          <div class="title-actions">
+            <button id="start" class="primary">チカ戦を始める <span>↗</span></button>
+            <a class="classic-link" href="classic/">旧版で遊ぶ</a>
+          </div>
+        </div>
+        <img class="intro-riva" src="prototype/assets/riva-kick.webp" alt="キックを繰り出すリヴァ">
+      </article>
+      <article id="paused" class="dialog" hidden>
+        <h2>一時停止</h2>
+        <button id="resume" class="primary">再開</button>
+        <button id="pause-retry">同じシードで再戦</button>
+      </article>
+      <article id="result" class="dialog" hidden aria-live="polite">
+        <div id="verdict" class="eyebrow"></div>
+        <h2>ランク <em id="rank"></em></h2>
+        <p id="result-score"></p>
+        <p id="result-styles"></p>
+        <p id="result-bonus"></p>
+        <textarea id="result-log" readonly aria-label="プレイテストログ" hidden></textarea>
+        <p id="copy-status" role="status" hidden></p>
+        <div class="dialog-actions">
+          <button id="retry" class="primary">もう一度</button>
+          <button id="same">同じシード</button>
+          <button id="copy-log">ログをコピー</button>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="touch" class="touch" aria-label="タッチ操作" hidden>
+    <button data-hold="left" aria-label="左移動">◀</button>
+    <button data-hold="right" aria-label="右移動">▶</button>
+    <button data-action="dash">ダッシュ</button>
+    <button id="touch-kick" data-action="kick" class="kick">キック <small id="touch-aim">チカ</small></button>
+    <button data-action="catch">キャッチ</button>
+    <button data-hold="pose">ポーズ</button>
+  </section>
+  <footer id="guide" class="guide" hidden>
+    <div class="keys">
+      <span><kbd>← →</kbd> 移動</span><span><kbd>Shift</kbd> ダッシュ</span>
+      <span><kbd>Z</kbd> キック</span><span><kbd>X</kbd> キャッチ／投げ</span>
+      <span><kbd>C</kbd> ポーズ</span><span><kbd>Space</kbd> アンコール</span>
+    </div>
+    <div class="guide-bottom"><span class="mouse-guide">↑ 山なり　↓ 転がす　チカと逆方向で観客へ　／　マウスは左クリック・右クリックで照準</span><span class="touch-guide">キックをスワイプで照準切替　← 客席　→ チカ　↑ 山なり　↓ 転がす</span><span class="seed" id="seed"></span></div>
+  </footer>
 </main>
-<audio src="show.mp3" preload="auto"></audio>
-<script src="stage.js?v=impact1"></script><script src="feedback.js?v=impact1"></script><script src="game.js?v=impact1"></script></html>
+<script type="module" src="prototype/main.mjs"></script>
+</body>
+</html>
